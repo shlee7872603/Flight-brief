@@ -1,0 +1,349 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flight Briefing</title>
+<meta name="claude:search" content="Single-page pre-flight briefing dashboard for flight KE956 Istanbul to Seoul Incheon. Tabs for the summary and top threats, a zoomable Jeppesen enroute chart with NOTAM areas and enroute-alternate range circles, airport cards with diagram, forecast, expected runway, most precise usable approach and a wind graphic, NOTAM verdict tables, flight-phase checklist and regional procedures. Works like an electronic flight bag briefing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: an electronic flight bag, quiet and exact
+   IDEA the dispatch briefing folder, one tab per thing a crew opens before pushback
+   PICTURE the Jeppesen enroute chart with OFP and NOTAMs drawn on, and each airport diagram with the expected approach drawn in
+   COLOUR chart paper #f1f1ec, navy ink #0f2340, route blue #1565d8, magenta #b0127a for our marks, ERA teal, alternate amber, red/orange/yellow judgement
+   TYPE Inter Tight 700 for titles, Inter for everything else (tabular figures)
+   LAYOUT slim bar with tabs over a full-height work area; airports = list left, diagram centre, facts right; phone stacks */
+ .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; } .leaflet-container { overflow: hidden; } .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-user-drag: none; } .leaflet-tile::selection { background: transparent; } .leaflet-safari .leaflet-tile { image-rendering: -webkit-optimize-contrast; } .leaflet-safari .leaflet-tile-container { width: 1600px; height: 1600px; -webkit-transform-origin: 0 0; } .leaflet-marker-icon, .leaflet-marker-shadow { display: block; } .leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; } .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; width: auto; padding: 0; } .leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; } .leaflet-container.leaflet-touch-zoom { -ms-touch-action: pan-x pan-y; touch-action: pan-x pan-y; } .leaflet-container.leaflet-touch-drag { -ms-touch-action: pinch-zoom; touch-action: none; touch-action: pinch-zoom; } .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { -ms-touch-action: none; touch-action: none; } .leaflet-container { -webkit-tap-highlight-color: transparent; } .leaflet-container a { -webkit-tap-highlight-color: rgba(51, 181, 229, 0.4); } .leaflet-tile { filter: inherit; visibility: hidden; } .leaflet-tile-loaded { visibility: inherit; } .leaflet-zoom-box { width: 0; height: 0; -moz-box-sizing: border-box; box-sizing: border-box; z-index: 800; } .leaflet-overlay-pane svg { -moz-user-select: none; } .leaflet-pane { z-index: 400; } .leaflet-tile-pane { z-index: 200; } .leaflet-overlay-pane { z-index: 400; } .leaflet-shadow-pane { z-index: 500; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; } .leaflet-map-pane canvas { z-index: 100; } .leaflet-map-pane svg { z-index: 200; } .leaflet-vml-shape { width: 1px; height: 1px; } .lvml { behavior: url(#default#VML); display: inline-block; position: absolute; } .leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; } .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; } .leaflet-top { top: 0; } .leaflet-right { right: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-control { float: left; clear: both; } .leaflet-right .leaflet-control { float: right; } .leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-bottom .leaflet-control { margin-bottom: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; } .leaflet-fade-anim .leaflet-popup { opacity: 0; -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; transition: opacity 0.2s linear; } .leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; } .leaflet-zoom-animated { -webkit-transform-origin: 0 0; -ms-transform-origin: 0 0; transform-origin: 0 0; } svg.leaflet-zoom-animated { will-change: transform; } .leaflet-zoom-anim .leaflet-zoom-animated { -webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1); -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1); transition: transform 0.25s cubic-bezier(0,0,0.25,1); } .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { -webkit-transition: none; -moz-transition: none; transition: none; } .leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; } .leaflet-interactive { cursor: pointer; } .leaflet-grab { cursor: -webkit-grab; cursor: -moz-grab; cursor: grab; } .leaflet-crosshair, .leaflet-crosshair .leaflet-interactive { cursor: crosshair; } .leaflet-popup-pane, .leaflet-control { cursor: auto; } .leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable { cursor: move; cursor: -webkit-grabbing; cursor: -moz-grabbing; cursor: grabbing; } .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; } .leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path { pointer-events: visiblePainted; pointer-events: auto; } .leaflet-container { background: #ddd; outline-offset: 1px; } .leaflet-container a { color: #0078A8; } .leaflet-zoom-box { border: 2px dotted #38f; background: rgba(255,255,255,0.5); } .leaflet-container { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 12px; font-size: 0.75rem; line-height: 1.5; } .leaflet-bar { box-shadow: 0 1px 5px rgba(0,0,0,0.65); border-radius: 4px; } .leaflet-bar a { background-color: #fff; border-bottom: 1px solid #ccc; width: 26px; height: 26px; line-height: 26px; display: block; text-align: center; text-decoration: none; color: black; } .leaflet-bar a, .leaflet-control-layers-toggle { background-position: 50% 50%; background-repeat: no-repeat; display: block; } .leaflet-bar a:hover, .leaflet-bar a:focus { background-color: #f4f4f4; } .leaflet-bar a:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; } .leaflet-bar a:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-bottom: none; } .leaflet-bar a.leaflet-disabled { cursor: default; background-color: #f4f4f4; color: #bbb; } .leaflet-touch .leaflet-bar a { width: 30px; height: 30px; line-height: 30px; } .leaflet-touch .leaflet-bar a:first-child { border-top-left-radius: 2px; border-top-right-radius: 2px; } .leaflet-touch .leaflet-bar a:last-child { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; } .leaflet-control-zoom-in, .leaflet-control-zoom-out { font: bold 18px 'Lucida Console', Monaco, monospace; text-indent: 1px; } .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 22px; } .leaflet-control-layers { box-shadow: 0 1px 5px rgba(0,0,0,0.4); background: #fff; border-radius: 5px; } .leaflet-control-layers-toggle { background-image: url(images/layers.png); width: 36px; height: 36px; } .leaflet-retina .leaflet-control-layers-toggle { background-image: url(images/layers-2x.png); background-size: 26px 26px; } .leaflet-touch .leaflet-control-layers-toggle { width: 44px; height: 44px; } .leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: none; } .leaflet-control-layers-expanded .leaflet-control-layers-list { display: block; position: relative; } .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; color: #333; background: #fff; } .leaflet-control-layers-scrollbar { overflow-y: scroll; overflow-x: hidden; padding-right: 5px; } .leaflet-control-layers-selector { margin-top: 2px; position: relative; top: 1px; } .leaflet-control-layers label { display: block; font-size: 13px; font-size: 1.08333em; } .leaflet-control-layers-separator { height: 0; border-top: 1px solid #ddd; margin: 5px -10px 5px -6px; } .leaflet-default-icon-path { background-image: url(images/marker-icon.png); } .leaflet-container .leaflet-control-attribution { background: #fff; background: rgba(255, 255, 255, 0.8); margin: 0; } .leaflet-control-attribution, .leaflet-control-scale-line { padding: 0 5px; color: #333; line-height: 1.4; } .leaflet-control-attribution a { text-decoration: none; } .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus { text-decoration: underline; } .leaflet-attribution-flag { display: inline !important; vertical-align: baseline !important; width: 1em; height: 0.6669em; } .leaflet-left .leaflet-control-scale { margin-left: 5px; } .leaflet-bottom .leaflet-control-scale { margin-bottom: 5px; } .leaflet-control-scale-line { border: 2px solid #777; border-top: none; line-height: 1.1; padding: 2px 5px 1px; white-space: nowrap; -moz-box-sizing: border-box; box-sizing: border-box; background: rgba(255, 255, 255, 0.8); text-shadow: 1px 1px #fff; } .leaflet-control-scale-line:not(:first-child) { border-top: 2px solid #777; border-bottom: none; margin-top: -2px; } .leaflet-control-scale-line:not(:first-child):not(:last-child) { border-bottom: 2px solid #777; } .leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { box-shadow: none; } .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { border: 2px solid rgba(0,0,0,0.2); background-clip: padding-box; } .leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; } .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; } .leaflet-popup-content { margin: 13px 24px 13px 20px; line-height: 1.3; font-size: 13px; font-size: 1.08333em; min-height: 1px; } .leaflet-popup-content p { margin: 17px 0; margin: 1.3em 0; } .leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; } .leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; -webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); } .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; color: #333; box-shadow: 0 3px 14px rgba(0,0,0,0.4); } .leaflet-container a.leaflet-popup-close-button { position: absolute; top: 0; right: 0; border: none; text-align: center; width: 24px; height: 24px; font: 16px/24px Tahoma, Verdana, sans-serif; color: #757575; text-decoration: none; background: transparent; } .leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: #585858; } .leaflet-popup-scrolled { overflow: auto; } .leaflet-oldie .leaflet-popup-content-wrapper { -ms-zoom: 1; } .leaflet-oldie .leaflet-popup-tip { width: 24px; margin: 0 auto; -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)"; filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678); } .leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip { border: 1px solid #999; } .leaflet-div-icon { background: #fff; border: 1px solid #666; } .leaflet-tooltip { position: absolute; padding: 6px; background-color: #fff; border: 1px solid #fff; border-radius: 3px; color: #222; white-space: nowrap; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.4); } .leaflet-tooltip.leaflet-interactive { cursor: pointer; pointer-events: auto; } .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { position: absolute; pointer-events: none; border: 6px solid transparent; background: transparent; content: ""; } .leaflet-tooltip-bottom { margin-top: 6px; } .leaflet-tooltip-top { margin-top: -6px; } .leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before { left: 50%; margin-left: -6px; } .leaflet-tooltip-top:before { bottom: 0; margin-bottom: -12px; border-top-color: #fff; } .leaflet-tooltip-bottom:before { top: 0; margin-top: -12px; margin-left: -6px; border-bottom-color: #fff; } .leaflet-tooltip-left { margin-left: -6px; } .leaflet-tooltip-right { margin-left: 6px; } .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { top: 50%; margin-top: -6px; } .leaflet-tooltip-left:before { right: 0; margin-right: -12px; border-left-color: #fff; } .leaflet-tooltip-right:before { left: 0; margin-left: -12px; border-right-color: #fff; } @media print { .leaflet-control { -webkit-print-color-adjust: exact; print-color-adjust: exact; } } 
+:root{color-scheme:light dark;--bg:light-dark(#f1f1ec,#0d1522);--panel:light-dark(#ffffff,#152033);--ink:light-dark(#0f2340,#e8edf5);--mute:light-dark(#55627a,#9aa8bf);--line:light-dark(#d6d9df,#2a3850);--soft:light-dark(#f6f7f4,#1a2639);--mag:#b0127a;--era:#007a70;--alt:#b86e00;--red:#d0021b;--org:#d86a00;--amb:#b8860b;--grn:#1d8a4a;--blu:#1565d8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+h1{font:700 22px/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:0;white-space:nowrap}
+h1 small{font:500 13px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-left:8px}
+.figs{display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums}
+.figs div{white-space:nowrap}.figs b{font-weight:600}.figs span{color:var(--mute);margin-right:5px}
+nav{flex-basis:100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;font:600 14px Inter,sans-serif;border:0;background:none;color:var(--mute);padding:10px 14px 11px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--mag)}
+main{flex:1;position:relative;min-height:0}
+.tab{position:absolute;inset:0;overflow:auto}
+.pad{padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto}
+h2{font:700 20px/1.15 'Inter Tight',sans-serif;letter-spacing:-.01em;margin:22px 0 10px}
+h3{font:700 16px 'Inter Tight',sans-serif;margin:0 0 6px}
+.c-RED{--c:var(--red)}.c-ORANGE,.c-DARK_RED{--c:var(--org)}.c-AMBER,.c-YELLOW{--c:var(--amb)}.c-GREEN{--c:var(--grn)}.c-BLUE,.c-TEAL{--c:var(--blu)}
+.threats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.th{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:8px;padding:14px 16px}
+.th h3 span{color:var(--red);margin-right:6px}
+.th p{margin:6px 0 0;font-size:13.5px}
+.blocks{columns:2 460px;column-gap:12px}.blocks>.blk{break-inside:avoid;margin-bottom:12px}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.blk h3{color:var(--c,var(--ink))}
+.row{padding:3px 0;font-size:13.5px}.row.b{font-weight:600}.row.in{padding-left:16px;color:var(--mute)}
+.row.col{color:var(--c)}
+.crew{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.6}
+/* map tab */
+#t-map{display:flex;flex-direction:column;overflow:hidden}
+.mctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 13px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:7px 11px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--era)}
+.erad{position:relative}.erad summary{list-style:none;cursor:pointer;font:500 13px Inter;border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-height:34px;display:flex;align-items:center;gap:6px}.erad summary::-webkit-details-marker{display:none}.erad summary span{background:var(--era);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700}
+.erap{position:absolute;top:40px;left:0;z-index:900;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:8px 10px;width:250px;max-height:60vh;overflow:auto}
+.erb{display:flex;gap:6px;margin-bottom:6px}.erb button{font:500 12px Inter;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}
+#eral label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer;font-variant-numeric:tabular-nums}#eral label span{color:var(--mute);margin-left:auto;font-size:12px}#eral input{width:16px;height:16px;accent-color:var(--era)}
+select{font:500 13px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:34px}
+#map{flex:1;background:#eef0f1;position:relative}
+.leaflet-container{font:12px Inter,sans-serif;background:#eef0f1}
+.wl{white-space:nowrap;font:600 12px/1.15 Inter,sans-serif;color:#0f2340;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none;font-variant-numeric:tabular-nums}
+.wl i{display:block;font:500 11px/1.15 Inter,sans-serif;font-style:normal;color:var(--mag)}
+.wl.fir{color:#5b2a86}.wl.ap{font-size:13px}.wl.ap i{color:#0f2340;font-weight:500}
+.wl.r-ERA{color:var(--era)}.wl.r-ALTN,.wl.r-REFILE{color:var(--alt)}
+.leg{position:absolute;left:10px;bottom:22px;z-index:500;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;max-width:min(330px,calc(100vw - 20px))}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pp{font:13px/1.45 Inter,sans-serif;min-width:210px}.pp h3{font-size:15px;margin:0 0 4px}.pp table{border-collapse:collapse;font-variant-numeric:tabular-nums}.pp td{padding:1px 10px 1px 0;vertical-align:top}.pp td:first-child{color:#55627a}
+.pp button{margin-top:6px;font:600 12px Inter;border:1px solid #007a70;color:#007a70;background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}
+#load{position:absolute;inset:auto 0 0 0;z-index:600;text-align:center;font-size:12px;color:var(--mute);pointer-events:none}
+.np{max-width:400px}.np .why{font-weight:600;margin:2px 0}.why.red{color:#d0021b}.why.orange{color:#c06a00}.why.grey{color:#6b7385}.np .vd{color:#55627a;font-size:12px;font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:4px 0;max-height:260px;overflow:auto}
+.fb{white-space:nowrap;font:600 11px Inter;padding:2px 6px;border-radius:10px;color:#fff;box-shadow:0 0 0 1.5px #fff;cursor:pointer}
+.lk{font:700 12px Inter;color:#0a5cff;background:#fff;padding:1px 5px;border:1px solid #0a5cff;border-radius:4px;white-space:nowrap}
+/* airports tab */
+#t-ap{display:grid;grid-template-columns:200px minmax(0,1fr) 380px;overflow:hidden}
+.alist{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:6px 0}
+.alist h4{font:600 12px Inter;color:var(--mute);margin:10px 14px 4px}
+.alist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;font:500 13px Inter;background:none;border:0;color:var(--ink);padding:7px 14px;cursor:pointer;font-variant-numeric:tabular-nums;border-left:3px solid transparent}
+.alist button span{color:var(--mute);font-size:12px;white-space:nowrap}
+.alist button[aria-selected=true]{background:var(--soft);border-left-color:var(--mag);font-weight:700}
+.dwrap{display:flex;flex-direction:column;min-height:0}
+.dtool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.dtool b{font:700 17px 'Inter Tight',sans-serif;margin-right:8px}
+.dtool button{font:500 13px Inter;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;min-height:32px}
+.dtool button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#cmap{flex:1;min-height:320px;background:#fff}
+.dwrap{position:relative}
+.wov{position:absolute;right:12px;bottom:12px;z-index:700;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;text-align:center;font:600 12px Inter;font-variant-numeric:tabular-nums;pointer-events:none}
+.wov svg{display:block;width:84px;height:84px;margin:0 auto 2px}
+.side{overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:12px 16px 30px}
+.side h3{margin-top:14px}
+.appc{border:2px solid var(--mag);border-radius:8px;padding:10px 12px;margin:8px 0}
+.appc .n{font:700 18px 'Inter Tight',sans-serif;color:var(--mag)}
+.appc .m{font-variant-numeric:tabular-nums;margin-top:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;font-variant-numeric:tabular-nums}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.taf div{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:2px 6px;border-left:3px solid transparent;color:var(--mute)}
+.taf div.on{color:var(--ink);background:color-mix(in srgb,var(--grn) 12%,transparent);border-color:var(--grn);font-weight:600}
+.taf div.on.t{background:color-mix(in srgb,var(--org) 12%,transparent);border-color:var(--org)}
+.notes{font-size:12px;color:var(--mute)}
+.nlist details{border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}.nlist summary{cursor:pointer;font-weight:600}.nlist summary span{font-weight:400;color:var(--mute)}
+.wind svg{display:block;width:100%;max-width:260px;margin:0 auto}
+.wl2{white-space:nowrap;font:700 13px Inter;padding:3px 7px;border-radius:5px;background:#b0127a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.wl3{white-space:nowrap;font:700 12px Inter;padding:2px 6px;border-radius:5px;background:#1565d8;color:#fff}
+/* tables */
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13.5px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.t th{font-weight:600;color:var(--mute);font-size:12.5px}
+.t td:first-child{white-space:pre-line;font-weight:600;width:150px}
+.t td.v{white-space:nowrap;font-weight:700}
+.v.y{color:var(--red)}.v.o{color:var(--org)}.v.n{color:var(--grn)}.v.c{color:var(--amb)}
+.t td.d{white-space:pre-line}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ph{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px}
+.ph h3{font-size:14.5px}
+.chip{display:flex;gap:8px;font-size:13px;padding:3px 0}.chip b{color:var(--c);min-width:52px;font-size:12px}
+@media(max-width:1100px){#t-ap{grid-template-columns:170px minmax(0,1fr)}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}#t-ap{overflow:auto;grid-auto-rows:minmax(480px,auto) auto}}
+@media(max-width:700px){#t-ap{display:block}.alist{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}.alist h4{display:none}.alist button{width:auto;flex:none;border-left:0;border-bottom:3px solid transparent}.alist button[aria-selected=true]{border-bottom-color:var(--mag)}.dwrap{height:70vh}h1{font-size:19px}.figs{font-size:13px;gap:2px 12px}.t td:first-child{width:96px}.leg{font-size:11px;bottom:12px}}
+</style>
+
+<div class="bar">
+  <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
+  <div class="figs" id="figs"></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="sum" aria-selected="true">요약</button>
+    <button role="tab" data-t="map" aria-selected="false">항로도</button>
+    <button role="tab" data-t="ap" aria-selected="false">공항 · ERA</button>
+    <button role="tab" data-t="notam" aria-selected="false">NOTAM</button>
+    <button role="tab" data-t="flow" aria-selected="false">진행순서 · 체크</button>
+    <button role="tab" data-t="reg" aria-selected="false">지역절차</button>
+  </nav>
+</div>
+<main>
+  <section class="tab" id="t-sum"><div class="pad" id="sum"><p>불러오는 중…</p></div></section>
+  <section class="tab" id="t-map" hidden>
+    <div class="mctl">
+      <div class="seg" role="group" aria-label="웨이포인트 라벨"><button id="l-auto" aria-pressed="true">자동</button><button id="l-all" aria-pressed="false">전체</button><button id="l-off" aria-pressed="false">끔</button></div>
+      <label class="chk"><input type="checkbox" id="actm" checked>ACTM</label>
+      <label class="chk"><input type="checkbox" id="corr" checked>±500NM</label>
+      <details class="erad" id="erad"><summary>ERA 원 <span id="ercnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="era-all">전체</button><button type="button" id="era-none">해제</button></div><div id="eral"></div></div></details>
+      <select id="erar" aria-label="ERA 반경"><option value="451">B787-9 · 451NM</option><option value="453">B787-10 · 453NM</option></select>
+      <select id="nsel" aria-label="NOTAM 3 표시"><option value="rel">NOTAM 3: 경로 관련</option><option value="all">NOTAM 3: 전체</option><option value="off">NOTAM 3: 끔</option></select>
+      <select id="jump" aria-label="공항으로 이동"><option value="">공항 이동…</option></select>
+    </div>
+    <div id="map"><div class="leg" id="leg"></div><div id="load">차트 불러오는 중…</div></div>
+  </section>
+  <section class="tab" id="t-ap" hidden>
+    <div class="alist" id="alist"></div>
+    <div class="dwrap"><div class="dtool" id="dtool"></div><div id="cmap"></div><div class="wov" id="wov" hidden></div></div>
+    <div class="side" id="side"></div>
+  </section>
+  <section class="tab" id="t-notam" hidden><div class="pad" id="notam"></div></section>
+  <section class="tab" id="t-flow" hidden><div class="pad" id="flow"></div></section>
+  <section class="tab" id="t-reg" hidden><div class="pad" id="reg"></div></section>
+</main>
+
+<script src="../../lib/leaflet.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ROLE={DEP:'#0f2340',DEST:'#0f2340',ALTN:'#b86e00',REFILE:'#b86e00','REFILE ALTN':'#b86e00',ERA:'#007a70'};
+let D,map,cmap,cl,curAp=null,mapInit=false;
+const hooks={};
+function show(t){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
+  if(t==='map'){if(!mapInit)initMap();else map.invalidateSize()}
+  if(t==='ap'){if(!curAp)selAp(D.apx[0].ic);else if(cmap)cmap.invalidateSize()}
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;start()}).catch(e=>{$('sum').textContent='데이터를 불러오지 못했습니다: '+e});
+
+const rowsHtml=rows=>rows.map(r=>`<div class="row ${r.bold?'b':''} ${r.indent?'in':''} ${r.color?'col c-'+r.color:''}">${r.marker?esc(r.marker)+' ':''}${esc(r.text)}</div>`).join('');
+const blkHtml=b=>`<div class="blk c-${esc(b.color||'BLUE')}"><h3>${esc(b.head)}</h3>${rowsHtml(b.rows||[])}</div>`;
+const vcls=v=>/★/.test(v)?'y':/영향있음/.test(v)?'o':/조건부/.test(v)?'c':'n';
+
+function start(){
+  const S=D.summ,F=D.spec.flight;
+  $('ttl').innerHTML=`${esc(F.callsign)} 브리핑<small>${esc(F.route)} · ${esc(F.actype)}</small>`;
+  $('figs').innerHTML=[['ETD',S.etd],['ETA',S.eta],['FLT',S.flt],['DIST',S.dist_nm+' NM'],['FL',S.fl],['PLAN',S.plan]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  if(/787-10|78X/.test(D.actype))$('erar').value='453';
+  const sp=D.spec;
+  $('sum').innerHTML=`<p style="margin:0 0 4px;color:var(--mute)">${esc(F.time_line)}</p><p style="margin:0 0 14px">${esc(F.crew_line)} · ${esc(F.corner)}</p>
+  <h2>TOP THREAT</h2><div class="threats">${sp.top_threats.map((t,i)=>`<div class="th"><h3><span>${'①②③④'[i]}</span>${esc(t.title)}</h3>${t.detail.split('\n').map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>
+  <h2>비행계획 대조</h2><div class="blocks">${sp.plan_blocks.map(blkHtml).join('')}</div>
+  <h2>편조 브리핑</h2><div class="crew">${esc(sp.crew_brief)}</div>`;
+  $('notam').innerHTML=`<h2>${esc(sp.airport_table_title)}</h2><div class="scroll"><table class="t"><thead><tr><th>공항</th><th>판정</th><th>${esc(sp.table_note_header)}</th></tr></thead><tbody>${sp.airport_table.map(r=>`<tr><td>${esc(r[0])}</td><td class="v ${vcls(r[1])}">${esc(r[1])}</td><td class="d">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="blocks" style="margin-top:12px">${sp.airport_details.map(blkHtml).join('')}</div>
+  <h2>${esc(sp.fir_table_title)}</h2><div class="scroll"><table class="t"><thead><tr><th>FIR · 통과</th><th>판정</th><th>내용</th></tr></thead><tbody>${sp.fir_table.map(r=>`<tr><td>${esc(r[0])}</td><td class="v ${vcls(r[1])}">${esc(r[1])}</td><td class="d">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+  <h2>NOTAM 3 — 경로·시간 관련 (${D.n3.filter(n=>n.lvl!=='grey').length})</h2><div class="nlist">${D.n3.filter(n=>n.lvl!=='grey').sort((a,b)=>(a.lvl==='red'?0:1)-(b.lvl==='red'?0:1)).map(n=>`<details${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}" style="color:${n.lvl==='red'?'#d0021b':'#d86a00'}">●</span> ${esc(n.id)} · ${esc(n.firs.join('/'))} <span>${esc(n.why)} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join('')}</div>`;
+  $('flow').innerHTML=`<h2>비행 진행순서별</h2><div class="flow">${sp.phases.map(p=>`<div class="ph c-${esc(p.color)}"><h3>${esc(p.name)}</h3>${p.items.map(i=>`<div class="chip c-${esc(i[1])}"><b>${esc(i[0])}</b><span>${esc(i[2])}</span></div>`).join('')}</div>`).join('')}</div>
+  <h2>조종사 적용절차 체크리스트</h2><div class="scroll"><table class="t"><tbody>${sp.checklist.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
+  <h2>위협 정리</h2><div class="crew">${sp.threat_recap.map(esc).join('<br>')}</div>`;
+  const R=D.reg;
+  $('reg').innerHTML=`<h2>통과 FIR</h2><div class="scroll"><table class="t"><thead><tr><th>FIR</th><th>이름 · 국가</th></tr></thead><tbody>${Object.entries(R.firs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v[0])} · ${esc(v[1])}</td></tr>`).join('')}</tbody></table></div>
+  <h2>FIR 경계 · 사전 보고</h2>${blkHtml(sp.plan_blocks.find(b=>/FIR 경계/.test(b.head))||{head:'',rows:[]})}
+  <h2>eAWM 발췌 목록</h2><p class="notes">국가별 ATC 규정·비상 절차 원문은 Regional Procedures PDF에 있습니다.</p><div class="scroll"><table class="t"><thead><tr><th>국가</th><th>구분</th><th>항목 · 쪽</th></tr></thead><tbody>${R.sel.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td><td>${esc(s[3])} · ${esc(s[2].replace('eawm_','').replace('.pdf',''))} p${s[4]}${s[5]!==s[4]?'–'+s[5]:''}</td></tr>`).join('')}</tbody></table></div>`;
+  // airport list
+  const groups=[['출도착','DEP DEST ALTN'],['REFILE','REFILE,REFILE ALTN'],['ERA (시간순)','ERA']];
+  $('alist').innerHTML=groups.map(([h,rs])=>{const set=rs.includes(',')?rs.split(','):rs.split(' ');const L=D.apx.filter(a=>set.includes(a.role));return L.length?`<h4>${esc(h)}</h4>`+L.map(a=>`<button data-ic="${esc(a.ic)}" aria-selected="false">${esc(a.ic)}<span>${a.role==='ERA'?esc(a.win):esc(a.role)}</span></button>`).join(''):''}).join('');
+  $('alist').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>selAp(b.dataset.ic)));
+  const h=(location.hash||'').slice(1);show(['sum','map','ap','notam','flow','reg'].includes(h)?h:'sum');
+}
+
+/* ---------- airport viewer ---------- */
+function windSvg(a){
+  const w=a.wind,r=a.app&&a.app.rwy;const hd=r?parseInt(r)*10:null;
+  const cx=110,cy=110,R=84;
+  let s=`<svg viewBox="0 0 220 220" role="img" aria-label="바람과 활주로"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  for(let d=0;d<360;d+=30){const a2=d*Math.PI/180;s+=`<line x1="${cx+Math.sin(a2)*(R-6)}" y1="${cy-Math.cos(a2)*(R-6)}" x2="${cx+Math.sin(a2)*R}" y2="${cy-Math.cos(a2)*R}" stroke="var(--mute)" stroke-width="${d%90?1:2}"/>`}
+  s+=`<text x="${cx}" y="${cy-R-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">N</text>`;
+  if(hd!=null){s+=`<g transform="rotate(${hd} ${cx} ${cy})"><rect x="${cx-9}" y="${cy-62}" width="18" height="124" rx="2" fill="#3a4150"/><line x1="${cx}" y1="${cy-54}" x2="${cx}" y2="${cy+54}" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M${cx-8} ${cy+76} L${cx} ${cy+64} L${cx+8} ${cy+76}" fill="var(--mag)"/></g><text x="${cx+Math.sin(hd*Math.PI/180)*-72}" y="${cy-Math.cos(hd*Math.PI/180)*-72+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mag)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(r)}</text>`}
+  if(w&&w[0]!=null){const a2=w[0]*Math.PI/180,x0=cx+Math.sin(a2)*(R+4),y0=cy-Math.cos(a2)*(R+4),x1=cx+Math.sin(a2)*22,y1=cy-Math.cos(a2)*22;
+    s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#1565d8" stroke-width="5" stroke-linecap="round"/><path d="M${x1} ${y1} L${x1+Math.sin(a2)*16+Math.cos(a2)*8} ${y1-Math.cos(a2)*16+Math.sin(a2)*8} L${x1+Math.sin(a2)*16-Math.cos(a2)*8} ${y1-Math.cos(a2)*16-Math.sin(a2)*8}Z" fill="#1565d8"/>`}
+  else s+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#1565d8">${w?'VRB':'바람 정보 없음'}</text>`;
+  return s+'</svg>';
+}
+function fmtW(w){if(!w)return 'TAF 없음';const sp=Math.round(w[1]);return w[0]==null?`VRB${String(sp).padStart(2,'0')}KT`:`${String(w[0]).padStart(3,'0')}°/${sp}KT`}
+function selAp(ic){
+  curAp=ic;const a=D.apx.find(x=>x.ic===ic);
+  $('alist').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ic===ic));
+  const ap=a.app,ch=D.charts[ic];
+  const btns=[`<b>${esc(ic)} · ${esc(a.role)}</b>`];
+  if(a.img)btns.push(`<button data-v="dia" aria-pressed="true">x0-9 · 접근 표시</button>`);
+  if(ap&&ap.img)btns.push(`<button data-v="app" aria-pressed="false">${esc(ap.idx)} 차트</button>`);
+  if(ch)Object.keys(ch).forEach(k=>btns.push(`<button data-v="n:${esc(k)}" aria-pressed="false">NOTAM ${esc(k)}</button>`));
+  $('dtool').innerHTML=btns.join('');
+  $('dtool').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>view(a,b.dataset.v)));
+  const ns=D.nap.filter(n=>n.loc===ic);
+  const per=Object.entries(a.per||{}).map(([r,p])=>`<tr><td>${esc(r)}</td><td>${esc(p.idx)} ${esc(p.name)}</td></tr>`).join('');
+  $('side').innerHTML=`<h3 style="margin-top:0">${esc(ic)} · ${esc(a.role)}</h3>
+   <dl class="kv"><dt>판정 시간대</dt><dd>${esc(a.t0.slice(3))} – ${esc(a.t1.slice(3))}${a.role==='ERA'?' (451/453NM 안 통과)':''}</dd><dt>바람 (TAF)</dt><dd>${esc(fmtW(a.wind))}</dd>${ap?`<dt>${a.role==='DEP'?'예상 활주로':'예상 착륙'}</dt><dd>RWY ${esc(a.exp.join(' / '))}${a.calm?' (무풍·변풍 → 가장 정밀한 접근 활주로)':` · H/W ${esc(a.hw)} · X/W ${esc(a.xw)}`}</dd>`:''}</dl>
+   <div class="wind">${windSvg(a)}</div>
+   ${ap?`<div class="appc"><div class="notes">사용 가능한 가장 정밀한 접근</div><div class="n">${esc(ap.idx)} · ${esc(ap.name)}</div></div>`:`<p class="notes">접근 차트 없음</p>`}
+   ${a.note?`<p><b style="color:var(--red)">APP NOTAM</b> ${esc(a.note)}</p>`:''}
+   <h3>TAF</h3><div class="taf">${a.taf.length?a.taf.map(([k,l,on])=>`<div class="${on?'on':''} ${/TEMPO|PROB/.test(k)?'t':''}">${esc(l)}</div>`).join(''):'<p class="notes">패키지에 TAF 없음</p>'}</div>
+   <p class="notes">초록 = 시간대에 유효한 기본·BECMG·FM 군 · 주황 = 시간대에 걸친 TEMPO/PROB</p>
+   <h3>활주로 · 접근</h3><p style="margin:0 0 6px">${esc(a.info||'—')}</p>
+   ${per?`<div class="scroll"><table class="t"><thead><tr><th>RWY</th><th>가장 정밀한 접근</th></tr></thead><tbody>${per}</tbody></table></div>`:''}
+   <h3>NOTAM (${ns.length})</h3><div class="nlist">${ns.length?ns.map(n=>`<details><summary>${esc(n.id)} <span>${esc(n.cat||'')} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join(''):'<p class="notes">패키지 NOTAM 1·2에 해당 공항 항목 없음 (ERA는 활주로·접근 항목만 수록)</p>'}</div>`;
+  view(a,a.img?'dia':(ap&&ap.img?'app':(ch?'n:'+Object.keys(ch)[0]:'')));
+}
+function ensureC(){if(!cmap){cmap=L.map('cmap',{crs:L.CRS.Simple,minZoom:-4,maxZoom:3,zoomSnap:.25,attributionControl:false});cl=L.layerGroup().addTo(cmap)}cl.clearLayers();cmap.invalidateSize()}
+function arrow(P,from,to,color,w){const L1=L.polyline([P(from),P(to)],{color,weight:w,opacity:.95,interactive:false});
+  const dx=to[0]-from[0],dy=to[1]-from[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,s=w*4.2;
+  const hd=L.polygon([P(to),P([to[0]-ux*s*1.6-uy*s*.8,to[1]-uy*s*1.6+ux*s*.8]),P([to[0]-ux*s*1.6+uy*s*.8,to[1]-uy*s*1.6-ux*s*.8])],{color,fillColor:color,fillOpacity:1,weight:1,interactive:false});return[L1,hd]}
+function view(a,v){
+  if(!v)return;$('wov').hidden=true;$('dtool').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));ensureC();
+  if(v==='dia'){
+    const W=a.W,H=a.H,P=([x,y])=>[H-y,x];L.imageOverlay(a.img,[[0,0],[H,W]]).addTo(cl);
+    const m=Math.min(W,H),ap=a.app,bb=[[0,0],[H,W]];
+    const recip=r=>{const n=(+r.slice(0,2)+17)%36+1;return String(n).padStart(2,'0')+({L:'R',R:'L',C:'C'}[r[2]]||'')};
+    const shapp=n=>n.replace(/\bor (LOC|LDA)\b.*?(?=RWY)/,'').replace(/\b(RNAV|DME)\b/g,'').replace(/RWY /,'').replace(/\s+/g,' ').trim();
+    const mg=m*.015;
+    (a.exp||[]).forEach(r=>{const e=a.ends[r];if(!e)return;const b=e[2]*Math.PI/180,ux=Math.sin(b),uy=-Math.cos(b);const main=ap&&ap.rwy===r;
+      const to=[e[0]-ux*m*.015,e[1]-uy*m*.015];let Lp=m*(main?.22:.14);
+      while(Lp>0){const x=to[0]-ux*Lp,y=to[1]-uy*Lp;if(x>=mg&&x<=W-mg&&y>=mg&&y<=H-mg)break;Lp-=4}
+      const from=[to[0]-ux*Lp,to[1]-uy*Lp];
+      if(Lp>m*.04)arrow(P,from,to,main?'#b0127a':'#e07fbc',main?7:4).forEach(x=>x.addTo(cl));
+      if(main){const o=a.ends[recip(r)];let c=o?[e[0]+(o[0]-e[0])*.3,e[1]+(o[1]-e[1])*.3]:[e[0]+ux*m*.12,e[1]+uy*m*.12];
+        c=[Math.min(Math.max(c[0],W*.1),W*.9),Math.min(Math.max(c[1],H*.04),H*.96)];
+        L.marker(P(c),{icon:L.divIcon({className:'',html:`<div class="wl2" style="position:absolute;left:0;top:0;transform:translate(-50%,-50%)">${esc(shapp(ap.name))}</div>`,iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(cl)}
+    });
+    const w=a.wind,wo=$('wov');wo.hidden=false;
+    wo.innerHTML=w&&w[0]!=null?`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="#9aa3b2"/><text x="42" y="11" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">N</text><g transform="rotate(${w[0]+180} 42 42)"><line x1="42" y1="74" x2="42" y2="22" stroke="#1565d8" stroke-width="5" stroke-linecap="round"/><path d="M31 28 L42 10 L53 28Z" fill="#1565d8"/></g></svg>바람 ${esc(fmtW(w))}`:`바람 ${esc(fmtW(w))}`;
+    if(ap&&!a.ends[ap.rwy])L.marker(P([W*.5,H*.06]),{icon:L.divIcon({className:'',html:`<div class="wl2">RWY ${esc(ap.rwy)} · ${esc(ap.idx)} ${esc(ap.name)} (도면 위치 미검출)</div>`,iconSize:null,iconAnchor:[120,0]}),interactive:false}).addTo(cl);
+    cmap.fitBounds(L.latLngBounds(bb));
+  }else if(v==='app'){
+    const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;L.imageOverlay(a.app.img,[[0,0],[H,W]]).addTo(cl);cmap.fitBounds([[0,0],[H,W]])};im.src=a.app.img;
+  }else if(v.startsWith('n:')){
+    const C=D.charts[a.ic][v.slice(2)];const s=2,W=C.w*s,H=C.h*s,P=([x,y])=>[H-y*s,x*s];
+    L.imageOverlay(C.img,[[0,0],[H,W]]).addTo(cl);
+    (C.links||[]).forEach(k=>{const b=k.box;const r=L.rectangle([P([b[0],b[3]]),P([b[2],b[1]])],{color:'#0a5cff',weight:2,dashArray:'6 4',fillOpacity:.04}).addTo(cl);r.bindTooltip(`<span class="lk">${esc(k.to)} 상세 ▸</span>`,{permanent:true,direction:'center',className:''});r.on('click',()=>view(a,'n:'+k.to))});
+    (C.hs||[]).forEach(h=>{const n=D.nap.find(x=>x.id===h.id&&x.loc===a.ic);L.polygon(h.poly.map(P),{color:'#d0021b',weight:2,fillColor:'#ff2a3c',fillOpacity:.25}).addTo(cl).bindPopup(`<div class="np"><h3>${esc(h.id||'')} · ${esc(h.label)}</h3>${n?`<div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre>`:''}</div>`,{maxWidth:380})});
+    cmap.fitBounds([[0,0],[H,W]]);
+  }
+}
+
+/* ---------- enroute map ---------- */
+function initMap(){
+  mapInit=true;const S=D.summ;
+  map=L.map('map',{zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,minZoom:4,maxZoom:10,attributionControl:false,preferCanvas:true});
+  const lls=D.pts.map(p=>[p[1],p[2]]);map.fitBounds(L.latLngBounds(lls),{padding:[30,30]});
+  map.setMaxBounds(L.latLngBounds(D.corr.map(c=>[c[0],c[1]])).pad(0.25));
+  const tiles=D.tiles.map(t=>({z:t[0],url:t[1],b:L.latLngBounds(t[2],t[3]),o:null}));
+  let pending=0;const ld=$('load');
+  const lvl=()=>{const z=map.getZoom();return z>=7.6?9:Math.max(5,Math.min(7,Math.round(z)))};
+  function syncTiles(){const z=lvl(),vb=map.getBounds().pad(0.3);
+    tiles.forEach(t=>{const want=t.z===z&&vb.intersects(t.b);
+      if(want&&!t.o){t.o=L.imageOverlay(t.url,t.b,{interactive:false}).addTo(map);pending++;ld.hidden=false;t.o.on('load error',()=>{pending--;if(pending<=0){pending=0;ld.hidden=true}});t.o.bringToBack()}
+      else if(!want&&t.o&&t.z!==z){setTimeout(()=>{if(t.o&&t.z!==lvl()){map.removeLayer(t.o);t.o=null}},400)}});
+    $('lv').textContent='Z'+z}
+  L.polyline(lls,{color:'#1565d8',weight:4,opacity:.85,interactive:false}).addTo(map);
+  const corr=L.polygon(D.corr.map(c=>[c[0],c[1]]),{color:'#b0127a',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(map);
+  const N=D.pts.length;
+  const W=D.pts.map((p,i)=>{const[nm,la,lo,actm,utc,fl,msa,sr,fir]=p;let pr=30,txt=nm,cls='';
+    if(i===0||i===N-1)pr=100;else if(nm==='FIR'){pr=80;const nx=D.pts[i+1];txt=(nx?nx[8]:fir)+' FIR';cls='fir'}else if(nm==='TOC'||nm==='TOD')pr=70;else if(nm.length===3)pr=50;if(i%4===0&&pr===30)pr=35;
+    const dot=L.circleMarker([la,lo],{radius:3.2,color:'#fff',weight:1.2,fillColor:nm==='FIR'?'#5b2a86':'#b0127a',fillOpacity:1});
+    dot.bindPopup(`<div class="pp"><h3>${esc(txt)}</h3><table><tr><td>ACTM</td><td>${esc(actm)}</td></tr><tr><td>UTC</td><td>${esc(utc)}</td></tr><tr><td>FL</td><td>${esc(fl||'—')}</td></tr><tr><td>MSA</td><td>${esc(msa||'—')}</td></tr><tr><td>SR</td><td>${esc(sr||'—')}</td></tr><tr><td>FIR</td><td>${esc(fir)}</td></tr></table></div>`);
+    return{i,ll:L.latLng(la,lo),pr,txt,cls,actm,utc,dot,lab:null,dotOn:false}});
+  const eraL=L.layerGroup();
+  const A=D.aps.map(a=>{const[ic,role,win,la,lo,rw,nt]=a;const c=ROLE[role]||'#007a70';
+    const m=L.circleMarker([la,lo],{radius:6,color:c,weight:2.5,fillColor:'#fff',fillOpacity:1}).addTo(map);
+    const x=D.apx.find(q=>q.ic===ic);
+    m.bindPopup(`<div class="pp"><h3>${esc(ic)} · ${esc(role)}</h3><table><tr><td>시각</td><td>${esc(win)}</td></tr>${x?`<tr><td>바람</td><td>${esc(fmtW(x.wind))}</td></tr>`:''}${x&&x.app?`<tr><td>예상</td><td>RWY ${esc(x.app.rwy)} · ${esc(x.app.name)}</td></tr>`:''}${nt?`<tr><td>NOTAM</td><td>${esc(nt).replace(/ · /g,'<br>')}</td></tr>`:''}</table><button data-go="${esc(ic)}">공항 차트 열기 ▸</button>${role==='ERA'?` <button data-era="${esc(ic)}">451/453NM 원 켜기·끄기</button>`:''}</div>`);
+    const o=document.createElement('option');o.value=ic;o.textContent=`${ic} ${role}`;$('jump').appendChild(o);
+    return{ic,role,win,ll:L.latLng(la,lo),lab:null}});
+  map.on('popupopen',e=>{const el=e.popup.getElement(),b=el.querySelector('[data-go]'),c=el.querySelector('[data-era]');if(b)b.addEventListener('click',()=>{show('ap');selAp(b.dataset.go)});if(c)c.addEventListener('click',()=>window.__eraToggle(c.dataset.era))});
+  eraL.addTo(map);const eraOn=new Set();
+  const ERA=A.filter(a=>a.role==='ERA');
+  $('eral').innerHTML=ERA.map(a=>`<label><input type="checkbox" data-ic="${esc(a.ic)}">${esc(a.ic)}<span>${esc(a.win)}</span></label>`).join('');
+  function drawEra(){eraL.clearLayers();const r=+$('erar').value;ERA.filter(a=>eraOn.has(a.ic)).forEach(a=>L.circle(a.ll,{radius:r*1852,color:'#007a70',weight:1.8,dashArray:'7 7',fill:false,interactive:false}).addTo(eraL));
+    $('ercnt').textContent=eraOn.size;$('eral').querySelectorAll('input').forEach(i=>i.checked=eraOn.has(i.dataset.ic))}
+  window.__eraToggle=ic=>{eraOn.has(ic)?eraOn.delete(ic):eraOn.add(ic);drawEra()};
+  $('eral').addEventListener('change',e=>{const ic=e.target.dataset.ic;if(!ic)return;e.target.checked?eraOn.add(ic):eraOn.delete(ic);drawEra()});
+  $('era-all').addEventListener('click',()=>{ERA.forEach(a=>eraOn.add(a.ic));drawEra()});
+  $('era-none').addEventListener('click',()=>{eraOn.clear();drawEra()});
+  $('erar').addEventListener('change',drawEra);
+  document.addEventListener('click',e=>{const d=$('erad');if(d.open&&!d.contains(e.target))d.open=false});
+  let mode='auto',showT=true;
+  const mk=(ll,html,cls,dx)=>L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="wl ${cls}">${html}</div>`,iconSize:null,iconAnchor:[-dx,8]}),interactive:false,keyboard:false});
+  function relabel(){const z=map.getZoom(),taken=[];const hit=b=>taken.some(t=>!(b[2]<t[0]||b[0]>t[2]||b[3]<t[1]||b[1]>t[3]));
+    A.forEach(a=>{const p=map.latLngToContainerPoint(a.ll);const box=[p.x-6,p.y-8,p.x+12+a.ic.length*8,p.y+(z>=6?24:12)];if(a.lab){map.removeLayer(a.lab);a.lab=null}
+      if(a.role!=='ERA'||!hit(box)){taken.push(box);a.lab=mk(a.ll,`${esc(a.ic)}${z>=6?`<i>${esc(a.role)} ${esc(a.win)}</i>`:''}`,'ap r-'+a.role.split(' ')[0],10).addTo(map)}});
+    const two=showT&&z>=5.5,jn=lvl()===9;
+    [...W].sort((a,b)=>b.pr-a.pr||a.i-b.i).forEach(w=>{if(w.lab){map.removeLayer(w.lab);w.lab=null}
+      const p=map.latLngToContainerPoint(w.ll);const wd=jn?0:w.txt.length*7.4+10,ht=jn?14:(two?26:14),box=[p.x+4,p.y-9,p.x+6+Math.max(wd,two?70:0),p.y-9+ht];
+      let ok=mode==='all'?true:mode==='off'?w.pr>=100:(!hit(box)&&(z>=6.5||w.pr>=35));if(jn)ok=showT&&mode!=='off'&&(mode==='all'||!hit(box));
+      if(ok){taken.push(box);w.lab=jn?mk(w.ll,`<i style="margin-top:14px">${esc(w.actm)} · ${esc(w.utc)}</i>`,w.cls,7).addTo(map):mk(w.ll,`${esc(w.txt)}${two?`<i>${esc(w.actm)} · ${esc(w.utc)}</i>`:''}`,w.cls,7).addTo(map)}
+      const wantDot=!jn&&(ok||z>=6);if(wantDot&&!w.dotOn){w.dot.addTo(map);w.dotOn=true}else if(!wantDot&&w.dotOn){map.removeLayer(w.dot);w.dotOn=false}})}
+  const seg=m=>{mode=m;['auto','all','off'].forEach(k=>$('l-'+k).setAttribute('aria-pressed',k===m));relabel()};
+  ['auto','all','off'].forEach(k=>$('l-'+k).addEventListener('click',()=>seg(k)));
+  $('actm').addEventListener('change',e=>{showT=e.target.checked;relabel()});
+  $('corr').addEventListener('change',e=>{e.target.checked?corr.addTo(map):map.removeLayer(corr)});
+  $('jump').addEventListener('change',e=>{const a=A.find(x=>x.ic===e.target.value);if(a)map.flyTo(a.ll,Math.max(map.getZoom(),7),{duration:.8})});
+  $('leg').innerHTML=`<div><span class="dot" style="background:#0f2340"></span>DEP/DEST <span class="dot" style="background:#b86e00;margin-left:8px"></span>ALTN·REFILE <span class="dot" style="background:#007a70;margin-left:8px"></span>ERA</div><div>차트 <b id="lv">Z5</b> · Jeppesen Enroute 09DEC26 · OFP PLAN ${esc(S.plan)} · 공항 클릭 → 차트</div>`;
+  const NC={red:'#d0021b',orange:'#e07b00',grey:'#8a94a6'};
+  const npop=n=>`<div class="np"><h3>${esc(n.id)} · ${esc(n.firs.join('/'))}</h3><div class="why ${n.lvl}">${esc(n.why)} · FIR 통과창 ${esc(n.win)}</div><div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre></div>`;
+  const nl=L.layerGroup().addTo(map);
+  function drawN(){nl.clearLayers();const md=$('nsel').value;if(md==='off')return;const byF={};
+    D.n3.forEach(n=>{if(!(md==='all'||n.lvl!=='grey'))return;const c=NC[n.lvl],g=n.geom,st={color:c,weight:n.lvl==='grey'?1:2,fillColor:c,fillOpacity:n.lvl==='red'?.18:.08,dashArray:n.lvl==='grey'?'4 4':null};
+      if(!g){(byF[n.fir]=byF[n.fir]||[]).push(n);return}
+      const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):L.polyline(g.pts,{...st,weight:Math.max(3,st.weight+2)});ly.bindPopup(npop(n),{maxWidth:420}).addTo(nl)});
+    Object.entries(byF).forEach(([f,arr])=>{const an=D.firs[f];if(!an)return;const top=arr.some(n=>n.lvl==='red')?'red':arr.some(n=>n.lvl==='orange')?'orange':'grey';
+      L.marker([an[0],an[1]],{icon:L.divIcon({className:'',html:`<div class="fb" style="background:${NC[top]}">${esc(f)} NOTAM ${arr.length}</div>`,iconSize:null,iconAnchor:[0,26]})}).bindPopup(`<div class="np"><h3>${esc(f)} FIR · 좌표 없는 NOTAM ${arr.length}</h3>${arr.map(n=>`<details${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}">●</span> ${esc(n.id)} <span>${esc(n.why)}</span></summary><div class="vd">${esc(n.valid)}</div><pre>${esc(n.text)}</pre></details>`).join('')}</div>`,{maxWidth:420,maxHeight:380}).addTo(nl)})}
+  $('nsel').addEventListener('change',drawN);drawN();
+  map.on('zoomend moveend',()=>{syncTiles();relabel()});syncTiles();relabel();
+}
+}
+</script>
