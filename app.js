@@ -57,10 +57,12 @@ async function saveFlight(f, prog) {
     const b = await getDec(`tiles/${p}`);
     for (const [k, o, l] of need[p]) await put(cache, 'c/t/' + k, b.slice(o, o + l));
   }
+  await put(cache, `c/f/${f.id}/v`, enc.encode(f.v || ''));
   await put(cache, `c/f/${f.id}/data.json`, dbytes);  // last: marks the flight as complete
   prog('');
 }
 async function isSaved(id) { const c = await caches.open(DATA); return !!(await c.match(abs(`c/f/${id}/data.json`))); }
+async function savedVer(id) { const c = await caches.open(DATA); const r = await c.match(abs(`c/f/${id}/v`)); return r ? await r.text() : ''; }
 async function delFlight(id) {
   const c = await caches.open(DATA);
   for (const r of await c.keys()) if (r.url.includes(`/c/f/${id}/`)) await c.delete(r);
@@ -71,11 +73,11 @@ async function render() {
   try { list = await getJSON('flights.enc'); ls.set('fb-list', JSON.stringify(list)); }
   catch (e) { try { list = JSON.parse(ls.get('fb-list') || '[]'); } catch (_) { list = []; } }
   const rows = [];
-  for (const f of list) rows.push({ f, saved: await isSaved(f.id) });
-  $('list').innerHTML = rows.map(({ f, saved }) => `<div class="fl" data-id="${f.id}">
+  for (const f of list) { const saved = await isSaved(f.id); rows.push({ f, saved, old: saved && f.v && f.v !== await savedVer(f.id) }); }
+  $('list').innerHTML = rows.map(({ f, saved, old }) => `<div class="fl" data-id="${f.id}">
     <div class="fi"><b>${f.flight}</b> <span>${f.route}</span><div class="sm">${f.date} · ETD ${f.etd} → ETA ${f.eta}</div></div>
-    <div class="st ${saved ? 'ok' : ''}">${saved ? '오프라인 저장됨' : '저장 안 됨'}</div>
-    <div class="bt">${saved ? `<a class="b pri" href="f/${f.id}/">열기</a><button class="b" data-act="re">다시 받기</button><button class="b" data-act="del">삭제</button>` : `<button class="b pri" data-act="save">오프라인 저장</button>`}</div>
+    <div class="st ${old ? 'up' : saved ? 'ok' : ''}">${old ? '새 버전 있음 — 다시 받기' : saved ? '오프라인 저장됨' : '저장 안 됨'}</div>
+    <div class="bt">${saved ? `<a class="b pri" href="f/${f.id}/">열기</a><button class="b${old ? ' pri' : ''}" data-act="re">다시 받기</button><button class="b" data-act="del">삭제</button>` : `<button class="b pri" data-act="save">오프라인 저장</button>`}</div>
     <div class="pg"></div></div>`).join('') || '<p class="sm">올라온 브리핑이 없습니다.</p>';
   $('list').querySelectorAll('button').forEach(b => b.onclick = async () => {
     const box = b.closest('.fl'), id = box.dataset.id, f = list.find(x => x.id === id), pg = box.querySelector('.pg');
