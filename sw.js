@@ -1,5 +1,5 @@
 // Flight Brief offline service worker
-const SHELL = 'fb-shell-v18', DATA = 'fb-data';
+const SHELL = 'fb-shell-v19', DATA = 'fb-data';
 const ASSETS = ['./', 'index.html', 'app.js', 'dash.html', 'lib/leaflet.js', 'manifest.json', 'icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fb-shell') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));
