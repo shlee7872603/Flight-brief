@@ -24,8 +24,8 @@
 :root[data-theme=dark] .fsl.m{stroke:#b0127a}:root[data-theme=dark] .fsl.o{stroke:#e278ba}
 .apl{position:absolute;left:0;top:0;white-space:nowrap;font:800 15px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:#00873f;padding:0 2px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff,0 0 8px #fff}
 :root[data-theme=dark] .apl{color:#ff5cbc;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000,0 0 8px #000}
-.hl{mix-blend-mode:multiply}.hl.hlL{fill:#ffe14a;fill-opacity:.75}.hl.hlN{fill:#ffe14a;fill-opacity:.6}
-:root[data-theme=dark] .hl{mix-blend-mode:screen}:root[data-theme=dark] .hl.hlL,:root[data-theme=dark] .hl.hlN{fill:#8a6d00;fill-opacity:.9}
+.hl{fill:none;stroke:#00a651;stroke-width:2.2px;stroke-linejoin:round}
+:root[data-theme=dark] .hl{stroke:#e278ba}
 .wbar{position:relative;height:8px;border-radius:4px;margin:5px 0 2px;width:180px}.wbar i{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:var(--ink);border-radius:2px}.wlab{display:flex;justify-content:space-between;width:180px;font:600 9px Inter;color:var(--mut,#667)}
 .wcv{position:absolute;left:0;right:0;bottom:0;z-index:450;pointer-events:none}
 [hidden]{display:none!important}
@@ -132,7 +132,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0826</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0845</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -318,7 +318,8 @@ function drawFsl(a){const P=imgP(a),T=1.2;
       const an=[m[0]+nx*f.s*2.4,m[1]+ny*f.s*2.4];let deg=Math.atan2(uy,ux)*180/Math.PI;if(deg>90)deg-=180;if(deg<-90)deg+=180;
       L.marker(P(an),{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:`<div class="apl" style="transform:translate(-50%,-50%) rotate(${deg}deg)">${esc(a.applab)}</div>`})}).addTo(cl)}})
   const hl=a.hl||{},dy=a.hl_dy||0,sh=q=>q.map(([x,y])=>[x,y+dy]);
-  (a.exp||[]).forEach(r=>{[['lab','hlL'],['len','hlN']].forEach(([k,c])=>((hl[k]||{})[r]||[]).forEach(q=>L.polygon(sh(q).map(P),{className:'hl '+c,stroke:false,fillOpacity:1,interactive:false}).addTo(cl)))})}
+  const box=(qs,pd)=>{const q0=qs[0];let ux=q0[1][0]-q0[0][0],uy=q0[1][1]-q0[0][1];const n=Math.hypot(ux,uy)||1;ux/=n;uy/=n;const vx=-uy,vy=ux;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;qs.flat().forEach(([x,y])=>{const a=x*ux+y*uy,b=x*vx+y*vy;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});a0-=pd;a1+=pd;b0-=pd;b1+=pd;return[[a0,b0],[a1,b0],[a1,b1],[a0,b1]].map(([a,b])=>[a*ux+b*vx,a*uy+b*vy])};
+  (a.exp||[]).forEach(r=>{[['lab','hlL'],['len','hlN']].forEach(([k,c])=>{const qs=((hl[k]||{})[r]||[]).map(sh);if(qs.length)L.polygon(box(qs,4).map(P),{className:'hl '+c,fill:false,weight:2.2,interactive:false}).addTo(cl)})})}
 let viewTok=0;
 function view(a,v){
   if(!v)return;fxStop();const tok=++viewTok;$('wov').hidden=true;$('dtool').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));ensureC();
