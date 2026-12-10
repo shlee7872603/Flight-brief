@@ -276,11 +276,20 @@ function overlayChart(a,C){const s=2,H=C.h*s,P=([x,y])=>[H-y*s,x*s];
 }
 
 /* ---------- enroute map ---------- */
+/* antimeridian: unwrap the route, then bring every other longitude next to it */
+function normLon(){if(D.__nl)return;D.__nl=1;
+  for(let i=1;i<D.pts.length;i++){let a=D.pts[i-1][2],b=D.pts[i][2];while(b-a>180)b-=360;while(b-a<-180)b+=360;D.pts[i][2]=b}
+  const R=D.pts.map(p=>p[2]);const near=lo=>{let best=lo,bd=1e9;for(const k of[-360,0,360]){const x=lo+k;let d=1e9;for(const r of R){const e=Math.abs(x-r);if(e<d)d=e}if(d<bd){bd=d;best=x}}return best};
+  const ring=ps=>{if(!ps||!ps.length)return;ps[0][1]=near(ps[0][1]);for(let i=1;i<ps.length;i++){let b=ps[i][1];const a=ps[i-1][1];while(b-a>180)b-=360;while(b-a<-180)b+=360;ps[i][1]=b}};
+  D.aps.forEach(a=>{a[4]=near(a[4])});
+  Object.values(D.firs||{}).forEach(f=>{f[1]=near(f[1])});
+  (D.n3||[]).forEach(n=>{if(n.geom&&n.geom.pts)ring(n.geom.pts)});
+  (D.tiles||[]).forEach(t=>{const c=(t[2][1]+t[3][1])/2,d=near(c)-c;if(d){t[2]=[t[2][0],t[2][1]+d];t[3]=[t[3][0],t[3][1]+d]}})}
 function initMap(){
-  mapInit=true;const S=D.summ;
+  mapInit=true;const S=D.summ;normLon();
   map=L.map('map',{zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,minZoom:4,maxZoom:10,attributionControl:false,preferCanvas:true});
   const lls=D.pts.map(p=>[p[1],p[2]]);map.fitBounds(L.latLngBounds(lls),{padding:[30,30]});
-  map.setMaxBounds(L.latLngBounds(D.corr.map(c=>[c[0],c[1]])).pad(0.25));
+  {const tb=L.latLngBounds(lls);(D.tiles||[]).forEach(t=>{if(t[0]<=6){tb.extend(t[2]);tb.extend(t[3])}});map.setMaxBounds(tb.pad(0.15))}
   const tiles=D.tiles.map(t=>({z:t[0],url:t[1],b:L.latLngBounds(t[2],t[3]),o:null}));
   let pending=0;const ld=$('load');
   const lvl=()=>{const z=map.getZoom();return z>=7.6?9:Math.max(5,Math.min(7,Math.round(z)))};
