@@ -126,7 +126,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1210-2247</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -282,13 +282,13 @@ function windBar(k){const L=[0,5,10,20,30,40,60],pos=v=>{let i=0;while(i<L.lengt
   const g=WSTOP.map(([v,c])=>`rgb(${c.join(',')}) ${pos(v).toFixed(1)}%`).join(',');
   return`<div class="wbar" style="background:linear-gradient(90deg,${g})"><i style="left:${pos(k).toFixed(1)}%"></i></div><div class="wlab">${L.map(v=>`<span>${v}</span>`).join('')}</div>`}
 function windStep(S){const{ctx,W,H,P}=S;S.t+=1/60;ctx.clearRect(0,0,W,H);
-  let b=[0,0,W,H];const db=S.a.dbox;if(db&&cmap){const A=cmap.latLngToContainerPoint([S.a.H-db[1],db[0]]),B=cmap.latLngToContainerPoint([S.a.H-db[3],db[2]]);b=[Math.max(0,A.x),Math.max(0,A.y),Math.min(W,B.x),Math.min(H,B.y)]}
+  let b=[0,0,W,H];const db=S.a.dbox||[0,0,S.a.W,S.a.H];if(cmap){const A=cmap.latLngToContainerPoint([S.a.H-db[1],db[0]]),B=cmap.latLngToContainerPoint([S.a.H-db[3],db[2]]);b=[Math.max(0,A.x),Math.max(0,A.y),Math.min(W,B.x),Math.min(H,B.y)]}
   S.box=b;if(b[2]-b[0]<20||b[3]-b[1]<20)return;ctx.save();ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();
   const dark=document.documentElement.dataset.theme==='dark',TL=16;
   const gust=S.kt+(S.gu-S.kt)*(.5+.5*Math.sin(S.t*.9)),sp=.25+gust*.09,col=windRGB(gust).map(v=>dark?Math.min(255,v+50):v).join(',');
   for(const p of P){
     // smooth spatial swirl so neighbouring streaks bend together (like a flow field)
-    const sw=Math.sin(p.x/W*2.4+S.t*.15)*.05+Math.cos(p.y/H*2.1-S.t*.12)*.05;
+    const sw=0;   // straight along the TAF wind
     const ang=S.vrb?(S.t*.2+p.x/W*3+p.y/H*2):S.to+sw;
     p.x+=Math.sin(ang)*sp*p.k;p.y-=Math.cos(ang)*sp*p.k;p.h.unshift([p.x,p.y]);if(p.h.length>TL)p.h.pop();
     if(++p.age>p.life||p.x<b[0]-30||p.y<b[1]-30||p.x>b[2]+30||p.y>b[3]+30)S.spawn(p)}
