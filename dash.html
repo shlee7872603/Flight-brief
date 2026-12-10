@@ -13,6 +13,13 @@
 :root{color-scheme:light dark;--bg:light-dark(#f1f1ec,#0d1522);--panel:light-dark(#ffffff,#152033);--ink:light-dark(#0f2340,#e8edf5);--mute:light-dark(#55627a,#9aa8bf);--line:light-dark(#d6d9df,#2a3850);--soft:light-dark(#f6f7f4,#1a2639);--mag:#b0127a;--era:#007a70;--alt:#b86e00;--red:#d0021b;--org:#d86a00;--amb:#b8860b;--grn:#1d8a4a;--blu:#1565d8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+.nightb{margin-left:auto;font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:34px;cursor:pointer}.nightb[aria-pressed=true]{background:#0f2340;color:#fff;border-color:#0f2340}
+:root[data-theme=dark] #map .leaflet-image-layer,:root[data-theme=dark] #cmap .leaflet-image-layer{filter:invert(.92) hue-rotate(180deg) brightness(.9) contrast(.95)}
+:root[data-theme=dark] .leaflet-container,:root[data-theme=dark] #cmap{background:#10161f!important}
+.wnd{display:block;width:100%;max-width:260px;margin:0 auto}
+.wnd .stk{animation:wflow var(--dur,1.6s) linear infinite}
+@keyframes wflow{from{transform:translateY(-190px)}to{transform:translateY(190px)}}
+@media(prefers-reduced-motion:reduce){.wnd .stk{animation:none}}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
@@ -95,7 +102,7 @@ pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;mar
 .taf div.on.t{background:color-mix(in srgb,var(--org) 12%,transparent);border-color:var(--org)}
 .notes{font-size:12px;color:var(--mute)}
 .nlist details{border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}.nlist summary{cursor:pointer;font-weight:600}.nlist summary span{font-weight:400;color:var(--mute)}
-.wind svg{display:block;width:100%;max-width:260px;margin:0 auto}
+.wind svg{display:block;width:100%;max-width:260px;margin:0 auto}.wtx{margin:6px auto 0;width:max-content;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:700 14px Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--panel)}
 .wl2{white-space:nowrap;font:700 13px Inter;padding:3px 7px;border-radius:5px;background:#b0127a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .wl3{white-space:nowrap;font:700 12px Inter;padding:2px 6px;border-radius:5px;background:#1565d8;color:#fff}
 /* tables */
@@ -117,6 +124,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -133,7 +141,6 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
     <div class="mctl">
       <div class="seg" role="group" aria-label="웨이포인트 라벨"><button id="l-auto" aria-pressed="true">자동</button><button id="l-all" aria-pressed="false">전체</button><button id="l-off" aria-pressed="false">끔</button></div>
       <label class="chk"><input type="checkbox" id="actm" checked>ACTM</label>
-      <label class="chk"><input type="checkbox" id="corr" checked>±500NM</label>
       <details class="erad" id="erad"><summary>ERA 원 <span id="ercnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="era-all">전체</button><button type="button" id="era-none">해제</button></div><div id="eral"></div></div></details>
       <select id="erar" aria-label="ERA 반경"><option value="451">B787-9 · 451NM</option><option value="453">B787-10 · 453NM</option></select>
       <select id="nsel" aria-label="NOTAM 3 표시"><option value="rel">NOTAM 3: 경로 관련</option><option value="all">NOTAM 3: 전체</option><option value="off">NOTAM 3: 끔</option></select>
@@ -198,21 +205,26 @@ function start(){
   const groups=[['출도착','DEP DEST ALTN'],['REFILE','REFILE,REFILE ALTN'],['ERA (시간순)','ERA']];
   $('alist').innerHTML=groups.map(([h,rs])=>{const set=rs.includes(',')?rs.split(','):rs.split(' ');const L=D.apx.filter(a=>set.includes(a.role));return L.length?`<h4>${esc(h)}</h4>`+L.map(a=>`<button data-ic="${esc(a.ic)}" aria-selected="false">${esc(a.ic)}<span>${a.role==='ERA'?esc(a.win):esc(a.role)}</span></button>`).join(''):''}).join('');
   $('alist').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>selAp(b.dataset.ic)));
+  {const nb=$('night');const setN=on=>{document.documentElement.dataset.theme=on?'dark':'light';nb.setAttribute('aria-pressed',on);try{localStorage.setItem('fb-night',on?'1':'0')}catch(e){}};let on0=false;try{on0=localStorage.getItem('fb-night')==='1'}catch(e){}setN(on0);nb.addEventListener('click',()=>setN(nb.getAttribute('aria-pressed')!=='true'))}
   const h=(location.hash||'').slice(1);show(['sum','map','ap','notam','flow','reg'].includes(h)?h:'sum');
 }
 
 /* ---------- airport viewer ---------- */
 function windSvg(a){
   const w=a.wind,r=a.app&&a.app.rwy;const hd=r?parseInt(r)*10:null;
-  const cx=110,cy=110,R=84;
-  let s=`<svg viewBox="0 0 220 220" role="img" aria-label="바람과 활주로"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  const cx=110,cy=110,R=86;
+  let s=`<svg class="wnd" viewBox="0 0 220 220" role="img" aria-label="바람과 활주로"><defs><clipPath id="wc"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="color-mix(in srgb,#1565d8 6%,transparent)" stroke="var(--line)" stroke-width="2"/>`;
   for(let d=0;d<360;d+=30){const a2=d*Math.PI/180;s+=`<line x1="${cx+Math.sin(a2)*(R-6)}" y1="${cy-Math.cos(a2)*(R-6)}" x2="${cx+Math.sin(a2)*R}" y2="${cy-Math.cos(a2)*R}" stroke="var(--mute)" stroke-width="${d%90?1:2}"/>`}
   s+=`<text x="${cx}" y="${cy-R-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">N</text>`;
-  if(hd!=null){s+=`<g transform="rotate(${hd} ${cx} ${cy})"><rect x="${cx-9}" y="${cy-62}" width="18" height="124" rx="2" fill="#3a4150"/><line x1="${cx}" y1="${cy-54}" x2="${cx}" y2="${cy+54}" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/><path d="M${cx-8} ${cy+76} L${cx} ${cy+64} L${cx+8} ${cy+76}" fill="var(--mag)"/></g><text x="${cx+Math.sin(hd*Math.PI/180)*-72}" y="${cy-Math.cos(hd*Math.PI/180)*-72+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mag)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(r)}</text>`}
-  if(w&&w[0]!=null){const a2=w[0]*Math.PI/180,x0=cx+Math.sin(a2)*(R+4),y0=cy-Math.cos(a2)*(R+4),x1=cx+Math.sin(a2)*22,y1=cy-Math.cos(a2)*22;
-    s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#1565d8" stroke-width="5" stroke-linecap="round"/><path d="M${x1} ${y1} L${x1+Math.sin(a2)*16+Math.cos(a2)*8} ${y1-Math.cos(a2)*16+Math.sin(a2)*8} L${x1+Math.sin(a2)*16-Math.cos(a2)*8} ${y1-Math.cos(a2)*16-Math.sin(a2)*8}Z" fill="#1565d8"/>`}
-  else s+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#1565d8">${w?'VRB':'바람 정보 없음'}</text>`;
-  return s+'</svg>';
+  if(hd!=null){s+=`<g transform="rotate(${hd} ${cx} ${cy})"><rect x="${cx-9}" y="${cy-62}" width="18" height="124" rx="2" fill="#3a4150"/><line x1="${cx}" y1="${cy-54}" x2="${cx}" y2="${cy+54}" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/></g><text x="${cx+Math.sin(hd*Math.PI/180)*-74}" y="${cy-Math.cos(hd*Math.PI/180)*-74+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mag)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(r)}</text>`}
+  if(w&&w[0]!=null&&w[1]>=1){
+    const sp=w[1],dur=Math.max(.7,Math.min(3.2,26/Math.max(sp,3)));let streaks='';
+    for(let i=0;i<16;i++){const x=cx-R+((i*37)%(2*R)),len=14+sp*0.9,dl=-(i*0.618%1)*dur;
+      streaks+=`<g class="stk" style="--dur:${dur.toFixed(2)}s;animation-delay:${dl.toFixed(2)}s"><line x1="${x}" y1="${cy-len/2}" x2="${x}" y2="${cy+len/2}" stroke="#1565d8" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><path d="M${x-4} ${cy+len/2-5} L${x} ${cy+len/2+2} L${x+4} ${cy+len/2-5}" fill="none" stroke="#1565d8" stroke-width="2" opacity=".75"/></g>`}
+    s+=`<g clip-path="url(#wc)"><g transform="rotate(${w[0]} ${cx} ${cy})">${streaks}</g></g>`}
+  else if(!w||w[0]==null) s+=`<text x="${cx}" y="${cy+R*.55}" text-anchor="middle" font-size="14" font-weight="700" fill="#1565d8">${w?'VRB · 무풍에 가까움':'바람 정보 없음'}</text>`;
+  s+=`</svg><div class="wtx">바람 ${esc(fmtW(w))}</div>`;
+  return s;
 }
 function fmtW(w){if(!w)return 'TAF 없음';const sp=Math.round(w[1]);return w[0]==null?`VRB${String(sp).padStart(2,'0')}KT`:`${String(w[0]).padStart(3,'0')}°/${sp}KT`}
 function selAp(ic){
@@ -220,9 +232,9 @@ function selAp(ic){
   $('alist').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ic===ic));
   const ap=a.app,ch=D.charts[ic];
   const btns=[`<b>${esc(ic)} · ${esc(a.role)}</b>`];
-  if(a.img)btns.push(`<button data-v="dia" aria-pressed="true">x0-9 · 접근 표시</button>`);
+  if(a.img)btns.push(`<button data-v="dia" aria-pressed="true">${esc(a.dia_idx||'10-9')} · 접근 표시</button>`);
   if(ap&&ap.img)btns.push(`<button data-v="app" aria-pressed="false">${esc(ap.idx)} 차트</button>`);
-  if(ch)Object.keys(ch).forEach(k=>btns.push(`<button data-v="n:${esc(k)}" aria-pressed="false">NOTAM ${esc(k)}</button>`));
+  if(ch)Object.keys(ch).filter(k=>k!==a.dia_chart).forEach(k=>btns.push(`<button data-v="n:${esc(k)}" aria-pressed="false">${esc(k)} NOTAM</button>`));
   $('dtool').innerHTML=btns.join('');
   $('dtool').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>view(a,b.dataset.v)));
   const ns=D.nap.filter(n=>n.loc===ic);
@@ -246,33 +258,21 @@ function arrow(P,from,to,color,w){const L1=L.polyline([P(from),P(to)],{color,wei
 function view(a,v){
   if(!v)return;$('wov').hidden=true;$('dtool').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));ensureC();
   if(v==='dia'){
-    const W=a.W,H=a.H,P=([x,y])=>[H-y,x];L.imageOverlay(a.img,[[0,0],[H,W]]).addTo(cl);
-    const m=Math.min(W,H),ap=a.app,bb=[[0,0],[H,W]];
-    const recip=r=>{const n=(+r.slice(0,2)+17)%36+1;return String(n).padStart(2,'0')+({L:'R',R:'L',C:'C'}[r[2]]||'')};
-    const shapp=n=>n.replace(/\bor (LOC|LDA)\b.*?(?=RWY)/,'').replace(/\b(RNAV|DME)\b/g,'').replace(/RWY /,'').replace(/\s+/g,' ').trim();
-    const mg=m*.015;
-    (a.exp||[]).forEach(r=>{const e=a.ends[r];if(!e)return;const b=e[2]*Math.PI/180,ux=Math.sin(b),uy=-Math.cos(b);const main=ap&&ap.rwy===r;
-      const to=[e[0]-ux*m*.015,e[1]-uy*m*.015];let Lp=m*(main?.22:.14);
-      while(Lp>0){const x=to[0]-ux*Lp,y=to[1]-uy*Lp;if(x>=mg&&x<=W-mg&&y>=mg&&y<=H-mg)break;Lp-=4}
-      const from=[to[0]-ux*Lp,to[1]-uy*Lp];
-      if(Lp>m*.04)arrow(P,from,to,main?'#b0127a':'#e07fbc',main?7:4).forEach(x=>x.addTo(cl));
-      if(main){const o=a.ends[recip(r)];let c=o?[e[0]+(o[0]-e[0])*.3,e[1]+(o[1]-e[1])*.3]:[e[0]+ux*m*.12,e[1]+uy*m*.12];
-        c=[Math.min(Math.max(c[0],W*.1),W*.9),Math.min(Math.max(c[1],H*.04),H*.96)];
-        L.marker(P(c),{icon:L.divIcon({className:'',html:`<div class="wl2" style="position:absolute;left:0;top:0;transform:translate(-50%,-50%)">${esc(shapp(ap.name))}</div>`,iconSize:null,iconAnchor:[0,0]}),interactive:false}).addTo(cl)}
-    });
-    const w=a.wind,wo=$('wov');wo.hidden=false;
-    wo.innerHTML=w&&w[0]!=null?`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="#9aa3b2"/><text x="42" y="11" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">N</text><g transform="rotate(${w[0]+180} 42 42)"><line x1="42" y1="74" x2="42" y2="22" stroke="#1565d8" stroke-width="5" stroke-linecap="round"/><path d="M31 28 L42 10 L53 28Z" fill="#1565d8"/></g></svg>바람 ${esc(fmtW(w))}`:`바람 ${esc(fmtW(w))}`;
-    if(ap&&!a.ends[ap.rwy])L.marker(P([W*.5,H*.06]),{icon:L.divIcon({className:'',html:`<div class="wl2">RWY ${esc(ap.rwy)} · ${esc(ap.idx)} ${esc(ap.name)} (도면 위치 미검출)</div>`,iconSize:null,iconAnchor:[120,0]}),interactive:false}).addTo(cl);
-    cmap.fitBounds(L.latLngBounds(bb));
+    const W=a.W,H=a.H;L.imageOverlay(a.img,[[0,0],[H,W]]).addTo(cl);
+    const C=a.dia_chart&&D.charts[a.ic]&&D.charts[a.ic][a.dia_chart];
+    if(C)overlayChart(a,C);
+    const wo=$('wov');wo.hidden=false;wo.textContent='바람 '+fmtW(a.wind);
+    cmap.fitBounds([[0,0],[H,W]]);
   }else if(v==='app'){
     const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;L.imageOverlay(a.app.img,[[0,0],[H,W]]).addTo(cl);cmap.fitBounds([[0,0],[H,W]])};im.src=a.app.img;
   }else if(v.startsWith('n:')){
-    const C=D.charts[a.ic][v.slice(2)];const s=2,W=C.w*s,H=C.h*s,P=([x,y])=>[H-y*s,x*s];
-    L.imageOverlay(C.img,[[0,0],[H,W]]).addTo(cl);
-    (C.links||[]).forEach(k=>{const b=k.box;const r=L.rectangle([P([b[0],b[3]]),P([b[2],b[1]])],{color:'#0a5cff',weight:2,dashArray:'6 4',fillOpacity:.04}).addTo(cl);r.bindTooltip(`<span class="lk">${esc(k.to)} 상세 ▸</span>`,{permanent:true,direction:'center',className:''});r.on('click',()=>view(a,'n:'+k.to))});
-    (C.hs||[]).forEach(h=>{const n=D.nap.find(x=>x.id===h.id&&x.loc===a.ic);L.polygon(h.poly.map(P),{color:'#d0021b',weight:2,fillColor:'#ff2a3c',fillOpacity:.25}).addTo(cl).bindPopup(`<div class="np"><h3>${esc(h.id||'')} · ${esc(h.label)}</h3>${n?`<div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre>`:''}</div>`,{maxWidth:380})});
-    cmap.fitBounds([[0,0],[H,W]]);
+    const C=D.charts[a.ic][v.slice(2)];const W=C.w*2,H=C.h*2;
+    L.imageOverlay(C.img,[[0,0],[H,W]]).addTo(cl);overlayChart(a,C);cmap.fitBounds([[0,0],[H,W]]);
   }
+}
+function overlayChart(a,C){const s=2,H=C.h*s,P=([x,y])=>[H-y*s,x*s];
+  (C.links||[]).forEach(k=>{const b=k.box;const r=L.rectangle([P([b[0],b[3]]),P([b[2],b[1]])],{color:'#0a5cff',weight:2,dashArray:'6 4',fillOpacity:.04}).addTo(cl);r.bindTooltip(`<span class="lk">${esc(k.to)} 상세 ▸</span>`,{permanent:true,direction:'center',className:''});r.on('click',()=>view(a,'n:'+k.to))});
+  (C.hs||[]).forEach(h=>{const n=D.nap.find(x=>x.id===h.id&&x.loc===a.ic);L.polygon(h.poly.map(P),{color:'#d0021b',weight:2,fillColor:'#ff2a3c',fillOpacity:.25}).addTo(cl).bindPopup(`<div class="np"><h3>${esc(h.id||'')} · ${esc(h.label)}</h3>${n?`<div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre>`:''}</div>`,{maxWidth:380})});
 }
 
 /* ---------- enroute map ---------- */
@@ -290,7 +290,6 @@ function initMap(){
       else if(!want&&t.o&&t.z!==z){setTimeout(()=>{if(t.o&&t.z!==lvl()){map.removeLayer(t.o);t.o=null}},400)}});
     $('lv').textContent='Z'+z}
   L.polyline(lls,{color:'#1565d8',weight:4,opacity:.85,interactive:false}).addTo(map);
-  const corr=L.polygon(D.corr.map(c=>[c[0],c[1]]),{color:'#b0127a',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(map);
   const N=D.pts.length;
   const W=D.pts.map((p,i)=>{const[nm,la,lo,actm,utc,fl,msa,sr,fir]=p;let pr=30,txt=nm,cls='';
     if(i===0||i===N-1)pr=100;else if(nm==='FIR'){pr=80;const nx=D.pts[i+1];txt=(nx?nx[8]:fir)+' FIR';cls='fir'}else if(nm==='TOC'||nm==='TOD')pr=70;else if(nm.length===3)pr=50;if(i%4===0&&pr===30)pr=35;
@@ -330,7 +329,6 @@ function initMap(){
   const seg=m=>{mode=m;['auto','all','off'].forEach(k=>$('l-'+k).setAttribute('aria-pressed',k===m));relabel()};
   ['auto','all','off'].forEach(k=>$('l-'+k).addEventListener('click',()=>seg(k)));
   $('actm').addEventListener('change',e=>{showT=e.target.checked;relabel()});
-  $('corr').addEventListener('change',e=>{e.target.checked?corr.addTo(map):map.removeLayer(corr)});
   $('jump').addEventListener('change',e=>{const a=A.find(x=>x.ic===e.target.value);if(a)map.flyTo(a.ll,Math.max(map.getZoom(),7),{duration:.8})});
   $('leg').innerHTML=`<div><span class="dot" style="background:#0f2340"></span>DEP/DEST <span class="dot" style="background:#b86e00;margin-left:8px"></span>ALTN·REFILE <span class="dot" style="background:#007a70;margin-left:8px"></span>ERA</div><div>차트 <b id="lv">Z5</b> · Jeppesen Enroute 09DEC26 · OFP PLAN ${esc(S.plan)} · 공항 클릭 → 차트</div>`;
   const NC={red:'#d0021b',orange:'#e07b00',grey:'#8a94a6'};
