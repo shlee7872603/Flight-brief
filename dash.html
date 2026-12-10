@@ -241,7 +241,7 @@ function selAp(ic){
   const ns=D.nap.filter(n=>n.loc===ic);
   const per=Object.entries(a.per||{}).map(([r,p])=>`<tr><td>${esc(r)}</td><td>${esc(p.idx)} ${esc(p.name)}</td></tr>`).join('');
   $('side').innerHTML=`<h3 style="margin-top:0">${esc(ic)} · ${esc(a.role)}</h3>
-   <dl class="kv"><dt>판정 시간대</dt><dd>${esc(a.t0.slice(3))} – ${esc(a.t1.slice(3))}${a.role==='ERA'?' (451/453NM 안 통과)':''}</dd><dt>바람 (TAF)</dt><dd>${esc(fmtW(a.wind))}</dd>${ap?`<dt>${a.role==='DEP'?'예상 활주로':'예상 착륙'}</dt><dd>RWY ${esc(a.exp.join(' / '))}${a.calm?' (무풍·변풍 → 가장 정밀한 접근 활주로)':` · H/W ${esc(a.hw)} · X/W ${esc(a.xw)}`}</dd>`:''}</dl>
+   <dl class="kv"><dt>판정 시간대</dt><dd>${esc(a.t0.slice(3))} – ${esc(a.t1.slice(3))}${a.role==='ERA'?' (451/453NM 안 통과)':''}</dd><dt>바람 (TAF)</dt><dd>${esc(fmtW(a.wind))}</dd>${ap?`<dt>${a.role==='DEP'?'예상 활주로':'예상 착륙'}</dt><dd>RWY ${esc(a.exp.join(' / '))}${a.calm?' (무풍·변풍 → 가장 정밀한 접근 활주로)':` · H/W ${esc(a.hw)} · X/W ${esc(a.xw)}`}${a.pref?`<br><small>차트 Preferential RWY: ${esc(a.pref)}</small>`:''}</dd>`:''}</dl>
    <div class="wind">${windSvg(a)}</div>
    ${ap?`<div class="appc"><div class="notes">사용 가능한 가장 정밀한 접근</div><div class="n">${esc(ap.idx)} · ${esc(ap.name)}</div></div>`:`<p class="notes">접근 차트 없음</p>`}
    ${a.note?`<p><b style="color:var(--red)">APP NOTAM</b> ${esc(a.note)}</p>`:''}
