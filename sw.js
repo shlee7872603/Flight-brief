@@ -1,5 +1,5 @@
 // Flight Brief offline service worker
-const SHELL = 'fb-shell-v24', DATA = 'fb-data';
+const SHELL = 'fb-shell-v25', DATA = 'fb-data';
 const ASSETS = ['./', 'index.html', 'app.js', 'dash.html', 'lib/leaflet.js', 'manifest.json', 'icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fb-shell') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -20,8 +20,8 @@ self.addEventListener('fetch', e => {
       if (key === 'dash.html') {   // online: always the newest dashboard code; offline: cached copy
         const url = new URL(key, self.registration.scope).href;
         try {
-          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 4000);
-          const n = await fetch(url, { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm);
+          const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8000);
+          const n = await fetch(url + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm);
           if (n.ok) { (await caches.open(SHELL)).put(url, n.clone()); return n; }
         } catch (_) {}
       }
