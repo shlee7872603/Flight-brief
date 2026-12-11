@@ -97,7 +97,7 @@ pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;mar
 #cmap{flex:1;min-height:320px;background:#fff}
 .dwrap{position:relative}
 .nbtn,.abtn{font:600 13px Inter;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}.nbtn[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-.ndr{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);z-index:800;overflow:auto;background:color-mix(in srgb,var(--panel) 96%,transparent);border-left:1px solid var(--line);padding:10px 14px 30px;font-size:13px}.ndr h2{font-size:15px;margin:10px 0 6px}.ndr tr[data-f],.ndr details[data-f]{cursor:pointer}.ndr tr[data-f]:hover td,.ndr details[data-f]:hover{background:var(--soft)}.ndr .x,.aov .x{float:right;font:600 13px Inter;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:3px 9px;cursor:pointer}
+.ndr{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);z-index:800;overflow:auto;background:color-mix(in srgb,var(--panel) 96%,transparent);border-left:1px solid var(--line);padding:10px 14px 30px;font-size:13px}.ndr h2{font-size:15px;margin:10px 0 6px}.ndr tr[data-f],.ndr details[data-f],.ndr details[data-g]{cursor:pointer}.ndr details[data-g]:hover{background:var(--soft)}.ndr tr[data-f]:hover td,.ndr details[data-f]:hover{background:var(--soft)}.ndr .x,.aov .x{float:right;font:600 13px Inter;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:3px 9px;cursor:pointer}
 .aov{position:absolute;inset:0;z-index:900;overflow:auto;background:var(--bg);padding:14px max(16px,5vw) 40px}.alist .abtn{display:block;margin:4px 10px 8px;width:calc(100% - 20px);text-align:left}
 .sv{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;background:var(--soft)}.sv .v{font-weight:700;margin-right:6px}.sv .d{white-space:pre-line;font-size:13px;margin-top:4px}
 .side details.lc>summary{cursor:pointer}.side details.lc:hover{background:var(--soft)}.pin{color:#d0021b;font-size:11px}
@@ -136,7 +136,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0932</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0935</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -207,8 +207,8 @@ function start(){
   $('aov').innerHTML=`<button type="button" class="x" id="aovx">닫기</button>`+atab;$('aovx').addEventListener('click',()=>$('aov').hidden=true);
   const fid=r=>String(r[0]).split(/\s/)[0];
   $('ndr').innerHTML=`<button type="button" class="x" id="ndrx">닫기</button><h2>${esc(sp.fir_table_title)}</h2><div class="scroll"><table class="t"><thead><tr><th>FIR · 통과</th><th>판정</th><th>내용</th></tr></thead><tbody>${sp.fir_table.map(r=>`<tr data-f="${esc(fid(r))}" data-l="${/영향있음/.test(r[1])?'red':'orange'}"><td>${esc(r[0])}</td><td class="v ${vcls(r[1])}">${esc(r[1])}</td><td class="d">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
-  <h2>NOTAM 3 — 경로·시간 관련 (${D.n3.filter(n=>n.lvl!=='grey').length})</h2><div class="nlist">${D.n3.filter(n=>n.lvl!=='grey').sort((a,b)=>(a.lvl==='red'?0:1)-(b.lvl==='red'?0:1)).map(n=>`<details${n.geom?'':` data-f="${esc(n.fir)}" data-l="${n.lvl}"`}${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}" style="color:${n.lvl==='red'?'#d0021b':'#d86a00'}">●</span> ${esc(n.id)} · ${esc(n.firs.join('/'))} <span>${esc(n.why)} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join('')}</div>
-  <p class="notes">FIR 전체 NOTAM·FIR 행에 마우스를 올리면(패드는 누르면) 해당 FIR이 칠해집니다.</p>`;
+  <h2>NOTAM 3 — 경로·시간 관련 (${D.n3.filter(n=>n.lvl!=='grey').length})</h2><div class="nlist">${D.n3.filter(n=>n.lvl!=='grey').sort((a,b)=>(a.lvl==='red'?0:1)-(b.lvl==='red'?0:1)).map(n=>`<details${n.geom?` data-g="${D.n3.indexOf(n)}" data-l="${n.lvl}"`:` data-f="${esc(n.fir)}" data-l="${n.lvl}"`}${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}" style="color:${n.lvl==='red'?'#d0021b':'#d86a00'}">●</span> ${esc(n.id)} · ${esc(n.firs.join('/'))} <span>${esc(n.why)} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join('')}</div>
+  <p class="notes">NOTAM·FIR 행에 마우스를 올리면(패드는 누르면) 좌표가 있는 NOTAM은 그 구역이, FIR 전체 NOTAM은 FIR이 칠해집니다.</p>`;
   {const nb=$('nbtn'),dr=$('ndr'),setD=on=>{dr.hidden=!on;nb.setAttribute('aria-pressed',on)};setD(true);nb.addEventListener('click',()=>setD(dr.hidden));$('ndrx').addEventListener('click',()=>setD(false));
    if(window.L){L.DomEvent.disableClickPropagation(dr);L.DomEvent.disableScrollPropagation(dr)}}
   $('flow').innerHTML=`<h2>비행 진행순서별</h2><div class="flow">${sp.phases.map(p=>`<div class="ph c-${esc(p.color)}"><h3>${esc(p.name)}</h3>${p.items.map(i=>`<div class="chip c-${esc(i[1])}"><b>${esc(i[0])}</b><span>${esc(i[2])}</span></div>`).join('')}</div>`).join('')}</div>
@@ -458,11 +458,15 @@ function initMap(){
   const nl=L.layerGroup().addTo(map),fhl=L.layerGroup().addTo(map);let openF=null;
   // whole-FIR (no coordinates) NOTAMs: shade the FIR while the pointer is on its box, or while its popup is open
   const firOn=(f,lv)=>{fhl.clearLayers();const rs=D.firb&&D.firb[f];if(!rs)return;L.polygon(rs,{color:NC[lv]||NC.orange,weight:1.5,dashArray:'6 4',fillColor:NC[lv]||NC.orange,fillOpacity:.2,interactive:false}).addTo(fhl)};
+  const geoOn=(i,lv)=>{fhl.clearLayers();const n=D.n3[+i],g=n&&n.geom;if(!g)return;const c=NC[lv]||NC.orange,st={color:c,weight:3,fillColor:c,fillOpacity:.38,interactive:false};
+    const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):L.polyline(g.pts,{...st,weight:12,opacity:.5});ly.addTo(fhl);
+    try{const b=ly.getBounds();if(!map.getBounds().intersects(b))map.panTo(b.getCenter())}catch(e){}};
+  const hlOn=t=>t.dataset.f?firOn(t.dataset.f,t.dataset.l):geoOn(t.dataset.g,t.dataset.l);
   const firRest=()=>{fhl.clearLayers();if(openF)firOn(openF[0],openF[1])};
   const mc=map.getContainer();
-  $('ndr').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-f]');if(t)firOn(t.dataset.f,t.dataset.l)});
-  mc.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-f]');if(t)firOn(t.dataset.f,t.dataset.l)});
-  mc.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('[data-f]');if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))firRest()});
+  $('ndr').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-f],[data-g]');if(t)hlOn(t)});
+  mc.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-f],[data-g]');if(t)hlOn(t)});
+  mc.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('[data-f],[data-g]');if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))firRest()});
   function drawN(){nl.clearLayers();fhl.clearLayers();openF=null;const md=$('nsel').value;if(md==='off')return;const byF={};
     D.n3.forEach(n=>{if(!(md==='all'||n.lvl!=='grey'))return;const c=NC[n.lvl],g=n.geom,st={color:c,weight:n.lvl==='grey'?1:2,fillColor:c,fillOpacity:n.lvl==='red'?.18:.08,dashArray:n.lvl==='grey'?'4 4':null};
       if(!g){(byF[n.fir]=byF[n.fir]||[]).push(n);return}
