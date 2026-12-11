@@ -136,7 +136,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0935</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-2014</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -396,7 +396,7 @@ function normLon(){if(D.__nl)return;D.__nl=1;
   const ring=ps=>{if(!ps||!ps.length)return;ps[0][1]=near(ps[0][1]);for(let i=1;i<ps.length;i++){let b=ps[i][1];const a=ps[i-1][1];while(b-a>180)b-=360;while(b-a<-180)b+=360;ps[i][1]=b}};
   D.aps.forEach(a=>{a[4]=near(a[4])});
   Object.values(D.firs||{}).forEach(f=>{f[1]=near(f[1])});
-  (D.n3||[]).forEach(n=>{if(n.geom&&n.geom.pts)ring(n.geom.pts)});
+  (D.n3||[]).forEach(n=>{const g=n.geom;if(!g)return;if(g.lines)g.lines.forEach(ring);else if(g.pts)ring(g.pts)});
   (D.tiles||[]).forEach(t=>{const c=(t[2][1]+t[3][1])/2,d=near(c)-c;if(d){t[2]=[t[2][0],t[2][1]+d];t[3]=[t[3][0],t[3][1]+d]}})}
 function initMap(){
   mapInit=true;const S=D.summ;normLon();
@@ -454,12 +454,12 @@ function initMap(){
   $('jump').addEventListener('change',e=>{const a=A.find(x=>x.ic===e.target.value);if(a)map.flyTo(a.ll,Math.max(map.getZoom(),7),{duration:.8})});
   $('leg').innerHTML=`<div><span class="dot" style="background:#0f2340"></span>DEP/DEST <span class="dot" style="background:#b86e00;margin-left:8px"></span>ALTN·REFILE <span class="dot" style="background:#007a70;margin-left:8px"></span>ERA</div><div>차트 <b id="lv">Z5</b> · Jeppesen Enroute 09DEC26 · OFP PLAN ${esc(S.plan)} · 공항 클릭 → 차트</div>`;
   const NC={red:'#d0021b',orange:'#e07b00',grey:'#8a94a6'};
-  const npop=n=>`<div class="np"><h3>${esc(n.id)} · ${esc(n.firs.join('/'))}</h3><div class="why ${n.lvl}">${esc(n.why)} · FIR 통과창 ${esc(n.win)}</div><div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre></div>`;
+  const npop=n=>`<div class="np"><h3>${esc(n.id)} · ${esc(n.firs.join('/'))}</h3><div class="why ${n.lvl}">${esc(n.why)} · FIR 통과창 ${esc(n.win)}</div><div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div>${n.geom&&n.geom.src==='awy'?`<div class="vd">항공로 구간 표시: ${esc(n.geom.segs.join(', '))} (Jeppesen 항로 좌표)</div>`:''}<pre>${esc(n.text)}</pre></div>`;
   const nl=L.layerGroup().addTo(map),fhl=L.layerGroup().addTo(map);let openF=null;
   // whole-FIR (no coordinates) NOTAMs: shade the FIR while the pointer is on its box, or while its popup is open
   const firOn=(f,lv)=>{fhl.clearLayers();const rs=D.firb&&D.firb[f];if(!rs)return;L.polygon(rs,{color:NC[lv]||NC.orange,weight:1.5,dashArray:'6 4',fillColor:NC[lv]||NC.orange,fillOpacity:.2,interactive:false}).addTo(fhl)};
   const geoOn=(i,lv)=>{fhl.clearLayers();const n=D.n3[+i],g=n&&n.geom;if(!g)return;const c=NC[lv]||NC.orange,st={color:c,weight:3,fillColor:c,fillOpacity:.38,interactive:false};
-    const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):L.polyline(g.pts,{...st,weight:12,opacity:.5});ly.addTo(fhl);
+    const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):L.polyline(g.lines||g.pts,{...st,weight:14,opacity:.45});ly.addTo(fhl);if(g.lines)L.polyline(g.lines,{color:c,weight:4,opacity:.95,interactive:false}).addTo(fhl);
     try{const b=ly.getBounds();if(!map.getBounds().intersects(b))map.panTo(b.getCenter())}catch(e){}};
   const hlOn=t=>t.dataset.f?firOn(t.dataset.f,t.dataset.l):geoOn(t.dataset.g,t.dataset.l);
   const firRest=()=>{fhl.clearLayers();if(openF)firOn(openF[0],openF[1])};
@@ -470,7 +470,7 @@ function initMap(){
   function drawN(){nl.clearLayers();fhl.clearLayers();openF=null;const md=$('nsel').value;if(md==='off')return;const byF={};
     D.n3.forEach(n=>{if(!(md==='all'||n.lvl!=='grey'))return;const c=NC[n.lvl],g=n.geom,st={color:c,weight:n.lvl==='grey'?1:2,fillColor:c,fillOpacity:n.lvl==='red'?.18:.08,dashArray:n.lvl==='grey'?'4 4':null};
       if(!g){(byF[n.fir]=byF[n.fir]||[]).push(n);return}
-      const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):L.polyline(g.pts,{...st,weight:Math.max(3,st.weight+2)});ly.bindPopup(npop(n),{maxWidth:420}).addTo(nl)});
+      const ly=g.type==='circle'?L.circle(g.pts[0],{...st,radius:g.r*1852}):g.type==='poly'?L.polygon(g.pts,st):g.type==='mline'?L.polyline(g.lines,{...st,weight:Math.max(4,st.weight+3),opacity:.85}):L.polyline(g.pts,{...st,weight:Math.max(3,st.weight+2)});ly.bindPopup(npop(n),{maxWidth:420}).addTo(nl)});
     Object.entries(byF).forEach(([f,arr])=>{const an=D.firs[f];if(!an)return;const top=arr.some(n=>n.lvl==='red')?'red':arr.some(n=>n.lvl==='orange')?'orange':'grey';
       L.marker([an[0],an[1]],{icon:L.divIcon({className:'',html:`<div class="fb" data-f="${esc(f)}" data-l="${top}" style="background:${NC[top]}">${esc(f)} NOTAM ${arr.length}</div>`,iconSize:null,iconAnchor:[0,26]})}).on('popupopen',()=>{openF=[f,top];firOn(f,top)}).on('popupclose',()=>{openF=null;fhl.clearLayers()}).bindPopup(`<div class="np"><h3>${esc(f)} FIR · 좌표 없는 NOTAM ${arr.length}</h3>${arr.map(n=>`<details data-f="${esc(f)}" data-l="${n.lvl}"${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}">●</span> ${esc(n.id)} <span>${esc(n.why)}</span></summary><div class="vd">${esc(n.valid)}</div><pre>${esc(n.text)}</pre></details>`).join('')}</div>`,{maxWidth:420,maxHeight:380}).addTo(nl)})}
   $('nsel').addEventListener('change',drawN);drawN();
