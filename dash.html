@@ -21,7 +21,7 @@
 @keyframes wflow{from{transform:translateY(-190px)}to{transform:translateY(190px)}}
 .fsl{stroke-linecap:round;stroke-linejoin:round}
 .fsl.m{stroke:#00a651}.fsl.o{stroke:#5fd08f}
-:root[data-theme=dark] .fsl.m{stroke:#b0127a}:root[data-theme=dark] .fsl.o{stroke:#e278ba}
+:root[data-theme=dark] .fsl.m{stroke:#14d2ff}:root[data-theme=dark] .fsl.o{stroke:#8fe6ff}
 .apl{position:absolute;left:0;top:0;white-space:nowrap;font:800 15px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:#00873f;padding:0 2px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff,0 0 8px #fff}
 :root[data-theme=dark] .apl{color:#ff5cbc;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000,0 0 8px #000}
 #cmap .leaflet-image-layer.glo{filter:none!important}#cmap .glo.n{display:none}:root[data-theme=dark] #cmap .glo.n{display:block}:root[data-theme=dark] #cmap .glo.d{display:none}
@@ -131,7 +131,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0913</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0917</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -319,7 +319,7 @@ function drawFsl(a){const P=imgP(a),T=1.2;
   const hl=a.hl||{},dy=a.hl_dy||0,sh=q=>q.map(([x,y])=>[x,y+dy]);
   // outline the glyphs themselves (runway number/heading, length/width) — per text quad, 4x supersampled
   const qs=[];(a.exp||[]).forEach(r=>['lab','len'].forEach(k=>((hl[k]||{})[r]||[]).forEach(q=>qs.push(sh(q)))));
-  if(!qs.length||!a.img)return;const c0=a.crop||[0,0],tok=viewTok,S=4,R=5,COLS=[['d',[0,166,81]],['n',[255,196,0]]];
+  if(!qs.length||!a.img)return;const c0=a.crop||[0,0],tok=viewTok,S=4,R=7,COLS=[['d',[255,72,0]],['n',[255,196,0]]];
   const inP=(q,x,y)=>{let c=false;for(let m=0,n=q.length-1;m<q.length;n=m++){const[xi,yi]=q[m],[xj,yj]=q[n];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
   const im=new Image();im.onload=()=>{if(tok!==viewTok)return;const W=im.naturalWidth,H=im.naturalHeight,k0=W/a.W;
     qs.forEach(q0=>{const q=q0.map(([x,y])=>[(x-c0[0])*k0,(y-c0[1])*k0]);
