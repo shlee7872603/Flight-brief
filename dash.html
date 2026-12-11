@@ -100,6 +100,7 @@ pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;mar
 .ndr{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);z-index:800;overflow:auto;background:color-mix(in srgb,var(--panel) 96%,transparent);border-left:1px solid var(--line);padding:10px 14px 30px;font-size:13px}.ndr h2{font-size:15px;margin:10px 0 6px}.ndr tr[data-f],.ndr details[data-f]{cursor:pointer}.ndr tr[data-f]:hover td,.ndr details[data-f]:hover{background:var(--soft)}.ndr .x,.aov .x{float:right;font:600 13px Inter;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:3px 9px;cursor:pointer}
 .aov{position:absolute;inset:0;z-index:900;overflow:auto;background:var(--bg);padding:14px max(16px,5vw) 40px}.alist .abtn{display:block;margin:4px 10px 8px;width:calc(100% - 20px);text-align:left}
 .sv{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;background:var(--soft)}.sv .v{font-weight:700;margin-right:6px}.sv .d{white-space:pre-line;font-size:13px;margin-top:4px}
+.side details.lc>summary{cursor:pointer}.side details.lc:hover{background:var(--soft)}.pin{color:#d0021b;font-size:11px}
 .wov{position:absolute;right:12px;bottom:12px;z-index:700;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;text-align:center;font:600 12px Inter;font-variant-numeric:tabular-nums;pointer-events:none}
 .wov svg{display:block;width:84px;height:84px;margin:0 auto 2px}
 .side{overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:12px 16px 30px}
@@ -135,7 +136,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0919</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1211-0932</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -208,7 +209,7 @@ function start(){
   $('ndr').innerHTML=`<button type="button" class="x" id="ndrx">닫기</button><h2>${esc(sp.fir_table_title)}</h2><div class="scroll"><table class="t"><thead><tr><th>FIR · 통과</th><th>판정</th><th>내용</th></tr></thead><tbody>${sp.fir_table.map(r=>`<tr data-f="${esc(fid(r))}" data-l="${/영향있음/.test(r[1])?'red':'orange'}"><td>${esc(r[0])}</td><td class="v ${vcls(r[1])}">${esc(r[1])}</td><td class="d">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
   <h2>NOTAM 3 — 경로·시간 관련 (${D.n3.filter(n=>n.lvl!=='grey').length})</h2><div class="nlist">${D.n3.filter(n=>n.lvl!=='grey').sort((a,b)=>(a.lvl==='red'?0:1)-(b.lvl==='red'?0:1)).map(n=>`<details${n.geom?'':` data-f="${esc(n.fir)}" data-l="${n.lvl}"`}${n.lvl==='red'?' open':''}><summary><span class="why ${n.lvl}" style="color:${n.lvl==='red'?'#d0021b':'#d86a00'}">●</span> ${esc(n.id)} · ${esc(n.firs.join('/'))} <span>${esc(n.why)} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join('')}</div>
   <p class="notes">FIR 전체 NOTAM·FIR 행에 마우스를 올리면(패드는 누르면) 해당 FIR이 칠해집니다.</p>`;
-  {const nb=$('nbtn'),dr=$('ndr'),setD=on=>{dr.hidden=!on;nb.setAttribute('aria-pressed',on)};nb.addEventListener('click',()=>setD(dr.hidden));$('ndrx').addEventListener('click',()=>setD(false));
+  {const nb=$('nbtn'),dr=$('ndr'),setD=on=>{dr.hidden=!on;nb.setAttribute('aria-pressed',on)};setD(true);nb.addEventListener('click',()=>setD(dr.hidden));$('ndrx').addEventListener('click',()=>setD(false));
    if(window.L){L.DomEvent.disableClickPropagation(dr);L.DomEvent.disableScrollPropagation(dr)}}
   $('flow').innerHTML=`<h2>비행 진행순서별</h2><div class="flow">${sp.phases.map(p=>`<div class="ph c-${esc(p.color)}"><h3>${esc(p.name)}</h3>${p.items.map(i=>`<div class="chip c-${esc(i[1])}"><b>${esc(i[0])}</b><span>${esc(i[2])}</span></div>`).join('')}</div>`).join('')}</div>
   <h2>조종사 적용절차 체크리스트</h2><div class="scroll"><table class="t"><tbody>${sp.checklist.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>
@@ -245,7 +246,7 @@ function windSvg(a){
 }
 function fmtW(w){if(!w)return 'TAF 없음';const sp=Math.round(w[1]);return w[0]==null?`VRB${String(sp).padStart(2,'0')}KT`:`${String(w[0]).padStart(3,'0')}°/${sp}KT`}
 function selAp(ic){
-  curAp=ic;const a=D.apx.find(x=>x.ic===ic);
+  curAp=ic;NPIN=null;const a=D.apx.find(x=>x.ic===ic);
   $('alist').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.ic===ic));
   const ap=a.app,ch=D.charts[ic];
   const btns=[`<b>${esc(ic)} · ${esc(a.role)}</b>`];
@@ -266,9 +267,13 @@ function selAp(ic){
    <p class="notes">초록 = 시간대에 유효한 기본·BECMG·FM 군 · 주황 = 시간대에 걸친 TEMPO/PROB</p>
    <h3>활주로 · 접근</h3><p style="margin:0 0 6px">${esc(a.info||'—')}</p>
    ${per?`<div class="scroll"><table class="t"><thead><tr><th>RWY</th><th>가장 정밀한 접근</th></tr></thead><tbody>${per}</tbody></table></div>`:''}
-   <h3>NOTAM (${ns.length})</h3><div class="nlist">${ns.length?ns.map(n=>`<details><summary>${esc(n.id)} <span>${esc(n.cat||'')} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`).join(''):'<p class="notes">패키지 NOTAM 1·2에 해당 공항 항목 없음 (ERA는 활주로·접근 항목만 수록)</p>'}</div>`;
+   <h3>NOTAM (${ns.length})</h3><div class="nlist">${ns.length?ns.map(n=>{const lc=(a.nloc&&a.nloc[n.id])||hsIds(a).has(n.id);return `<details data-n="${esc(n.id)}"${lc?' class="lc"':''}><summary>${lc?'<b class="pin">◎ 도면</b> ':''}${esc(n.id)} <span>${esc(n.cat||'')} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`}).join(''):'<p class="notes">패키지 NOTAM 1·2에 해당 공항 항목 없음 (ERA는 활주로·접근 항목만 수록)</p>'}</div>`;
   view(a,a.img?'dia':(ap&&ap.img?'app':(ch?'n:'+Object.keys(ch)[0]:'')));
 }
+{const sd=$('side');
+  sd.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('details[data-n]');if(t)nhOn(t.dataset.n)});
+  sd.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('details[data-n]');if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))nhOff()});
+  sd.addEventListener('toggle',e=>{const t=e.target;if(!t.dataset||!t.dataset.n)return;if(t.open){NPIN=t.dataset.n;if(!NH&&curAp){const a=D.apx.find(x=>x.ic===curAp);if(a&&a.img)view(a,'dia')}nhOn(NPIN)}else if(NPIN===t.dataset.n){NPIN=null;nhOff()}},true)}
 function ensureC(){if(!cmap){cmap=L.map('cmap',{crs:L.CRS.Simple,minZoom:-4,maxZoom:3,zoomSnap:.25,attributionControl:false});cl=L.layerGroup().addTo(cmap)}cl.clearLayers();cmap.invalidateSize()}
 function arrow(P,from,to,color,w){const L1=L.polyline([P(from),P(to)],{color,weight:w,opacity:.95,interactive:false});
   const dx=to[0]-from[0],dy=to[1]-from[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,s=w*4.2;
@@ -352,10 +357,20 @@ function drawFsl(a){const P=imgP(a),T=1.2;
       COLS.forEach(([cn,col])=>{const out=g.createImageData(w,h),o=out.data;for(let j=0;j<w*h;j++)if(ring[j]){o[j*4]=col[0];o[j*4+1]=col[1];o[j*4+2]=col[2];o[j*4+3]=255}
         g.putImageData(out,0,0);L.imageOverlay(cv.toDataURL(),bd,{className:'glo '+cn,interactive:false}).addTo(cl)})})};im.src=a.img}
 let viewTok=0;
+let NH=null,HSL={},NPIN=null;
+const hsIds=a=>{const s=new Set();Object.values((D.charts||{})[a.ic]||{}).forEach(C=>(C.hs||[]).forEach(h=>h.id&&s.add(h.id)));return s};
+function nhOn(id){nhOff(true);if(!NH)return;const a=NH.a,P=imgP(a),sh=(a.nloc||{})[id]||[];
+  sh.forEach(z=>{if(z.t==='c'){const c=P([z.x,z.y]),r=Math.max(z.r*1.8,26);L.circle(c,{radius:r*1.6,stroke:false,fillColor:'#ff1744',fillOpacity:.18,interactive:false,className:'nhl'}).addTo(NH.g);L.circle(c,{radius:r,color:'#ff1744',weight:3,fillColor:'#ff1744',fillOpacity:.35,interactive:false,className:'nhl'}).addTo(NH.g)}
+    else{const pts=z.pts.map(P);L.polyline(pts,{color:'#ff1744',weight:18,opacity:.3,lineCap:'round',interactive:false}).addTo(NH.g);L.polyline(pts,{color:'#ff1744',weight:6,opacity:.9,lineCap:'round',interactive:false}).addTo(NH.g)}});
+  (HSL[id]||[]).forEach(pg=>pg.setStyle({weight:5,fillOpacity:.6,color:'#ff1744'}));
+  const b=[];NH.g.eachLayer(l=>{if(l.getLatLng)b.push(l.getLatLng());else if(l.getLatLngs)b.push(...l.getLatLngs())});(HSL[id]||[]).forEach(pg=>b.push(...pg.getLatLngs()[0]));
+  if(b.length&&cmap){const bb=L.latLngBounds(b);if(!cmap.getBounds().contains(bb))cmap.panTo(bb.getCenter())}}
+function nhOff(keep){if(NH)NH.g.clearLayers();Object.values(HSL).flat().forEach(pg=>pg.setStyle({weight:2,fillOpacity:.25,color:'#d0021b'}));if(!keep&&NPIN)nhOn(NPIN)}
 function view(a,v){
   if(!v)return;fxStop();const tok=++viewTok;$('wov').hidden=true;$('dtool').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));ensureC();
+  NH=null;HSL={};
   if(v==='dia'){
-    const W=a.W,H=a.H;L.imageOverlay(a.img,[[0,0],[H,W]]).addTo(cl);
+    const W=a.W,H=a.H;L.imageOverlay(a.img,[[0,0],[H,W]]).addTo(cl);NH={a,g:L.layerGroup().addTo(cl)};
     const C=a.dia_chart&&D.charts[a.ic]&&D.charts[a.ic][a.dia_chart];
     if(C)overlayChart(a,C);
     drawFsl(a);fxStart();setTimeout(()=>{if(tok===viewTok)windStart(a)},350);
@@ -370,7 +385,7 @@ function view(a,v){
 }
 function overlayChart(a,C){const s=2,Q=imgP(a),P=([x,y])=>Q([x*s,y*s]);
   (C.links||[]).forEach(k=>{const b=k.box;const r=L.rectangle([P([b[0],b[3]]),P([b[2],b[1]])],{color:'#0a5cff',weight:2,dashArray:'6 4',fillOpacity:.04}).addTo(cl);r.bindTooltip(`<span class="lk">${esc(k.to)} 상세 ▸</span>`,{permanent:true,direction:'center',className:''});r.on('click',()=>view(a,'n:'+k.to))});
-  (C.hs||[]).forEach(h=>{const n=D.nap.find(x=>x.id===h.id&&x.loc===a.ic);L.polygon(h.poly.map(P),{color:'#d0021b',weight:2,fillColor:'#ff2a3c',fillOpacity:.25}).addTo(cl).bindPopup(`<div class="np"><h3>${esc(h.id||'')} · ${esc(h.label)}</h3>${n?`<div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre>`:''}</div>`,{maxWidth:380})});
+  (C.hs||[]).forEach(h=>{const n=D.nap.find(x=>x.id===h.id&&x.loc===a.ic);const pg=L.polygon(h.poly.map(P),{color:'#d0021b',weight:2,fillColor:'#ff2a3c',fillOpacity:.25}).addTo(cl);if(h.id)(HSL[h.id]=HSL[h.id]||[]).push(pg);pg.bindPopup(`<div class="np"><h3>${esc(h.id||'')} · ${esc(h.label)}</h3>${n?`<div class="vd">${esc(n.cat||'')} · ${esc(n.valid)}</div><pre>${esc(n.text)}</pre>`:''}</div>`,{maxWidth:380})});
 }
 
 /* ---------- enroute map ---------- */
