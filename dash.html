@@ -139,7 +139,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-1914</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-1921</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -155,7 +155,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
     <div class="mctl">
       <div class="seg" role="group" aria-label="웨이포인트 라벨"><button id="l-auto" aria-pressed="true">자동</button><button id="l-all" aria-pressed="false">전체</button><button id="l-off" aria-pressed="false">끔</button></div>
       <label class="chk"><input type="checkbox" id="actm" checked>ACTM</label>
-      <label class="chk" id="edw" hidden><input type="checkbox" id="edto" checked>EDTO</label><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button>
+      <details class="erad" id="edd" hidden><summary>EDTO 원 <span id="edcnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="ed-all">전체</button><button type="button" id="ed-none">해제</button></div><div id="edl"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="etpk" checked>ETP 표시</label></div></details><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button>
       <details class="erad" id="erad"><summary>ERA 원 <span id="ercnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="era-all">전체</button><button type="button" id="era-none">해제</button></div><div id="eral"></div></div></details>
       <select id="erar" aria-label="ERA 반경"><option value="451">B787-9 · 451NM</option><option value="453">B787-10 · 453NM</option></select>
       <select id="nsel" aria-label="NOTAM 3 표시"><option value="rel">NOTAM 3: 경로 관련</option><option value="all">NOTAM 3: 전체</option><option value="off">NOTAM 3: 끔</option></select>
@@ -441,15 +441,23 @@ function initMap(){
   $('era-all').addEventListener('click',()=>{ERA.forEach(a=>eraOn.add(a.ic));drawEra()});
   $('era-none').addEventListener('click',()=>{eraOn.clear();drawEra()});
   $('erar').addEventListener('change',drawEra);
-  if(D.edto){const E=D.edto,eL=L.layerGroup().addTo(map),RC='#d0021b',apLL=ic=>{const a=A.find(x=>x.ic===ic);return a?a.ll:null};
-    E.alts.forEach(t=>{const ll=apLL(t.ic);if(!ll||!E.nm)return;L.circle(ll,{radius:E.nm*1852,color:RC,weight:1.8,fill:false,interactive:false}).addTo(eL);
-      L.marker([Math.min(ll.lat+E.nm/60,82),ll.lng],{icon:L.divIcon({className:'',html:`<div class="edl">${esc(t.ic)} ${E.mins}min · ${E.nm}NM${E.est?' (추정)':''} · ${esc(t.fr)}-${esc(t.to)}Z</div>`,iconSize:null,iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(eL)});
+  if(D.edto){const E=D.edto,eL=L.layerGroup().addTo(map),pL=L.layerGroup().addTo(map),RC='#d0021b',apLL=ic=>{const a=A.find(x=>x.ic===ic);return a?a.ll:null};
+    const EA=E.alts.filter(t=>apLL(t.ic)),edOn=new Set(EA.map(t=>t.ic));
+    $('edl').innerHTML=EA.map(t=>`<label><input type="checkbox" data-ic="${esc(t.ic)}">${esc(t.ic)}<span>${esc(t.fr)}-${esc(t.to)}Z</span></label>`).join('');
+    function drawEd(){eL.clearLayers();if(E.nm)EA.filter(t=>edOn.has(t.ic)).forEach(t=>{const ll=apLL(t.ic);
+        L.circle(ll,{radius:E.nm*1852,color:RC,weight:1.8,dashArray:'7 7',fill:false,interactive:false}).addTo(eL);
+        L.marker([Math.min(ll.lat+E.nm/60,82),ll.lng],{icon:L.divIcon({className:'',html:`<div class="edl">${esc(t.ic)} ${E.mins}min · ${E.nm}NM${E.est?' (추정)':''} · ${esc(t.fr)}-${esc(t.to)}Z</div>`,iconSize:null,iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(eL)});
+      $('edcnt').textContent=edOn.size;$('edl').querySelectorAll('input').forEach(i=>i.checked=edOn.has(i.dataset.ic))}
+    $('edl').addEventListener('change',e=>{const ic=e.target.dataset.ic;if(!ic)return;e.target.checked?edOn.add(ic):edOn.delete(ic);drawEd()});
+    $('ed-all').addEventListener('click',()=>{EA.forEach(t=>edOn.add(t.ic));drawEd()});$('ed-none').addEventListener('click',()=>{edOn.clear();drawEd()});
+    document.addEventListener('click',e=>{const d=$('edd');if(d.open&&!d.contains(e.target))d.open=false});
     E.etp.forEach(p=>{const ll=L.latLng(p.ll[0],near(p.ll[1])),c=p.crit?RC:'#5b2a86';
-      [[p.a,p.da],[p.b,p.db]].forEach(([ic])=>{const t=apLL(ic);if(t)L.polyline([ll,t],{color:c,weight:1.6,dashArray:'5 6',opacity:.8,interactive:false}).addTo(eL)});
+      [[p.a,p.da],[p.b,p.db]].forEach(([ic])=>{const t=apLL(ic);if(t)L.polyline([ll,t],{color:c,weight:1.6,dashArray:'5 6',opacity:.8,interactive:false}).addTo(pL)});
       const kg=v=>(v/1000).toFixed(1)+'t';
-      L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindPopup(`<div class="pp"><h3>ETP${p.n} · ${esc(p.a)}/${esc(p.b)}${p.crit?' · MOST CRITICAL':''}</h3><table><tr><td>거리</td><td>${esc(p.a)} ${p.da}NM · ${esc(p.b)} ${p.db}NM</td></tr><tr><td>W/C</td><td>${esc(p.wa)} / ${esc(p.wb)}</td></tr><tr><td>도달</td><td>ACTM ${esc(p.ete)} · 회항 ${esc(p.tta)}</td></tr><tr><td>CFR</td><td>${kg(p.cfr)} · FOB ${kg(p.fob)} · 여유 ${kg(p.exc)}</td></tr></table></div>`).addTo(eL);
-      L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="etl${p.crit?' c':''}">ETP${p.n} ${esc(p.ete)}</div>`,iconSize:null,iconAnchor:[-10,-6]}),interactive:false,keyboard:false}).addTo(eL)});
-    $('edw').hidden=false;$('edto').addEventListener('change',e=>e.target.checked?eL.addTo(map):map.removeLayer(eL));
+      L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindPopup(`<div class="pp"><h3>ETP${p.n} · ${esc(p.a)}/${esc(p.b)}${p.crit?' · MOST CRITICAL':''}</h3><table><tr><td>거리</td><td>${esc(p.a)} ${p.da}NM · ${esc(p.b)} ${p.db}NM</td></tr><tr><td>W/C</td><td>${esc(p.wa)} / ${esc(p.wb)}</td></tr><tr><td>도달</td><td>ACTM ${esc(p.ete)} · 회항 ${esc(p.tta)}</td></tr><tr><td>CFR</td><td>${kg(p.cfr)} · FOB ${kg(p.fob)} · 여유 ${kg(p.exc)}</td></tr></table></div>`).addTo(pL);
+      L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="etl${p.crit?' c':''}">ETP${p.n} ${esc(p.ete)}</div>`,iconSize:null,iconAnchor:[-10,-6]}),interactive:false,keyboard:false}).addTo(pL)});
+    $('etpk').addEventListener('change',e=>e.target.checked?pL.addTo(map):map.removeLayer(pL));
+    $('edd').hidden=false;drawEd();
     if(E.imgs&&E.imgs.length){$('ebtn').hidden=false;$('eot').textContent=`EDTO ${E.mins} MIN 차트 (Dispatcher)`;
       $('ebtn').addEventListener('click',()=>{if(!$('eob').children.length)$('eob').innerHTML=E.imgs.map(f=>`<img src="${esc(f)}" alt="EDTO chart">`).join('');$('eov').hidden=false});
       $('eox').addEventListener('click',()=>{$('eov').hidden=true})}}
