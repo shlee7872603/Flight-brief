@@ -60,6 +60,7 @@ h3{font:700 16px 'Inter Tight',sans-serif;margin:0 0 6px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{font:500 13px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:7px 11px;cursor:pointer;min-height:34px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.rcl{transform:translate(-50%,-50%);white-space:nowrap;font:800 12px/1.2 Inter,sans-serif;color:#fff;background:#d0021bcc;padding:2px 6px;border-radius:4px;pointer-events:none}
 .edl{white-space:nowrap;font:600 11px/1.2 Inter,sans-serif;color:#b0001a;background:rgba(255,255,255,.85);padding:1px 5px;border-radius:4px;border:1px solid #d0021b55;transform:translate(-50%,-2px);pointer-events:none}
 .etl{white-space:nowrap;font:700 11px/1.2 Inter,sans-serif;color:#5b2a86;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}.etl.c{color:#d0021b}
 .eov{position:fixed;inset:0;z-index:3000;background:var(--bg);overflow:auto;padding:12px max(16px,4vw) 40px}.eoh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:4px 0}.eov img{display:block;width:100%;height:auto;margin:0 0 14px;border:1px solid var(--line);background:#fff}
@@ -139,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-1923</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-2052</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -337,6 +338,11 @@ function drawFsl(a){const P=imgP(a),T=1.2;
       let nx=-uy,ny=ux;if((m[0]-mx)*nx+(m[1]-my)*ny<0){nx=-nx;ny=-ny}            // put the tag on the outer side of the approach line
       const an=[m[0]+nx*f.s*2.4,m[1]+ny*f.s*2.4];let deg=Math.atan2(uy,ux)*180/Math.PI;if(deg>90)deg-=180;if(deg<-90)deg+=180;
       L.marker(P(an),{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:`<div class="apl" style="transform:translate(-50%,-50%) rotate(${deg}deg)">${esc(a.applab)}</div>`})}).addTo(cl)}})
+  {const done=new Set(),rc=r=>{const n=(+r.slice(0,2)+17)%36+1;return String(n).padStart(2,'0')+({L:'R',R:'L',C:'C'}[r[2]]||'')};
+   (a.clsd||[]).forEach(r=>{if(done.has(r))return;const o=rc(r),A=(a.ends||{})[r],B=(a.ends||{})[o];if(!A||!B)return;done.add(r);done.add(o);
+     const pts=[P([A[0],A[1]]),P([B[0],B[1]])],ids=D.nap.filter(n=>n.loc===a.ic&&new RegExp('RWY '+r+'/'+o+' CLSD|RWY '+o+'/'+r+' CLSD').test(n.text)).map(n=>n.id);
+     L.polyline(pts,{color:'#d0021b',weight:16,opacity:.42,dashArray:'22 14',lineCap:'butt'}).addTo(cl).bindPopup(`<div class="np"><h3>RWY ${esc(r)}/${esc(o)} CLSD</h3><div class="vd">${esc(ids.join(' · '))} · 판정 시간대 ${esc(a.t0.slice(3))}–${esc(a.t1.slice(3))}</div></div>`);
+     L.marker(P([(A[0]+B[0])/2,(A[1]+B[1])/2]),{interactive:false,icon:L.divIcon({className:'',iconSize:null,html:`<div class="rcl">RWY ${esc(r)}/${esc(o)} CLSD</div>`})}).addTo(cl)})}
   const hl=a.hl||{},dy=a.hl_dy||0,sh=q=>q.map(([x,y])=>[x,y+dy]);
   // outline the glyphs themselves (runway number/heading, length/width) — per text quad, 4x supersampled
   const qs=[];(a.exp||[]).forEach(r=>['lab','len'].forEach(k=>((hl[k]||{})[r]||[]).forEach(q=>qs.push(sh(q)))));
