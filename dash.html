@@ -139,7 +139,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-1921</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1212-1923</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -400,6 +400,7 @@ function normLon(){if(D.__nl)return;D.__nl=1;
   const R=D.pts.map(p=>p[2]);const near=lo=>{let best=lo,bd=1e9;for(const k of[-360,0,360]){const x=lo+k;let d=1e9;for(const r of R){const e=Math.abs(x-r);if(e<d)d=e}if(d<bd){bd=d;best=x}}return best};
   const ring=ps=>{if(!ps||!ps.length)return;ps[0][1]=near(ps[0][1]);for(let i=1;i<ps.length;i++){let b=ps[i][1];const a=ps[i-1][1];while(b-a>180)b-=360;while(b-a<-180)b+=360;ps[i][1]=b}};
   D.aps.forEach(a=>{a[4]=near(a[4])});
+  if(D.edto)(D.edto.etp||[]).forEach(p=>{p.ll[1]=near(p.ll[1])});
   Object.values(D.firs||{}).forEach(f=>{f[1]=near(f[1])});
   (D.n3||[]).forEach(n=>{const g=n.geom;if(!g)return;if(g.lines)g.lines.forEach(ring);else if(g.pts)ring(g.pts)});
   (D.tiles||[]).forEach(t=>{const c=(t[2][1]+t[3][1])/2,d=near(c)-c;if(d){t[2]=[t[2][0],t[2][1]+d];t[3]=[t[3][0],t[3][1]+d]}})}
@@ -451,7 +452,7 @@ function initMap(){
     $('edl').addEventListener('change',e=>{const ic=e.target.dataset.ic;if(!ic)return;e.target.checked?edOn.add(ic):edOn.delete(ic);drawEd()});
     $('ed-all').addEventListener('click',()=>{EA.forEach(t=>edOn.add(t.ic));drawEd()});$('ed-none').addEventListener('click',()=>{edOn.clear();drawEd()});
     document.addEventListener('click',e=>{const d=$('edd');if(d.open&&!d.contains(e.target))d.open=false});
-    E.etp.forEach(p=>{const ll=L.latLng(p.ll[0],near(p.ll[1])),c=p.crit?RC:'#5b2a86';
+    E.etp.forEach(p=>{const ll=L.latLng(p.ll[0],p.ll[1]),c=p.crit?RC:'#5b2a86';
       [[p.a,p.da],[p.b,p.db]].forEach(([ic])=>{const t=apLL(ic);if(t)L.polyline([ll,t],{color:c,weight:1.6,dashArray:'5 6',opacity:.8,interactive:false}).addTo(pL)});
       const kg=v=>(v/1000).toFixed(1)+'t';
       L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindPopup(`<div class="pp"><h3>ETP${p.n} · ${esc(p.a)}/${esc(p.b)}${p.crit?' · MOST CRITICAL':''}</h3><table><tr><td>거리</td><td>${esc(p.a)} ${p.da}NM · ${esc(p.b)} ${p.db}NM</td></tr><tr><td>W/C</td><td>${esc(p.wa)} / ${esc(p.wb)}</td></tr><tr><td>도달</td><td>ACTM ${esc(p.ete)} · 회항 ${esc(p.tta)}</td></tr><tr><td>CFR</td><td>${kg(p.cfr)} · FOB ${kg(p.fob)} · 여유 ${kg(p.exc)}</td></tr></table></div>`).addTo(pL);
