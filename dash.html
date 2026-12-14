@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0525</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0533</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -248,7 +248,7 @@ function windSvg(a){
         streaks+=`<g class="stk" style="--dur:${dur.toFixed(2)}s;animation-delay:${dl.toFixed(2)}s"><line x1="${x}" y1="${cy-len/2}" x2="${x}" y2="${cy+len/2}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><path d="M${x-4} ${cy+len/2-5} L${x} ${cy+len/2+2} L${x+4} ${cy+len/2-5}" fill="none" stroke="${col}" stroke-width="2" opacity=".8"/></g>`}
       s+=`<g clip-path="url(#wc)"><g transform="rotate(${wq[0]} ${cx} ${cy})">${streaks}</g></g>`})}
   else if(!w||w[0]==null) s+=`<text x="${cx}" y="${cy+R*.55}" text-anchor="middle" font-size="14" font-weight="700" fill="#1565d8">${w?'VRB · 무풍에 가까움':'바람 정보 없음'}</text>`;
-  s+=`</svg><div class="wtx">바람 ${esc(fmtWs(a))}${WL.length>1?'<br><small style="font-weight:500">파랑 ▸ 주황 순서로 변화</small>':''}</div>`;
+  s+=`</svg><div class="wtx">바람 ${esc(fmtWs(a))}${a.wsrc?'<br><small style="font-weight:500">'+esc(a.wsrc)+'</small>':''}</div>`;
   return s;
 }
 function fmtWs(a){return(a.winds&&a.winds.length>1?a.winds:[a.wind]).map(fmtW).join(' → ')}
@@ -300,11 +300,11 @@ function windStart(a){const w=a.wind;if(!w||!w[1])return;
   const m=$('cmap'),dpr=Math.min(2,window.devicePixelRatio||1);cv.style.top=m.offsetTop+'px';
   const W=m.clientWidth,H=m.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  const WS=(a.winds&&a.winds.length>1?a.winds:[w]),tos=WS.map(x=>x[0]==null?0:(x[0]+180)*Math.PI/180),vrb=w[0]==null,to=vrb?0:(w[0]+180)*Math.PI/180,kt=w[1],gu=w[2]||kt;
+  const tos=[(w[0]==null?0:(w[0]+180)*Math.PI/180)],vrb=w[0]==null,to=vrb?0:(w[0]+180)*Math.PI/180,kt=w[1],gu=w[2]||kt;
   const N=Math.round(Math.max(40,Math.min(160,W*H/9000))),P=[];
   const spawn=p=>{const b=FX.wind?FX.wind.box:[0,0,W,H];p.x=b[0]+Math.random()*(b[2]-b[0]);p.y=b[1]+Math.random()*(b[3]-b[1]);p.h=[];p.age=0;p.life=90+Math.random()*120;p.k=.92+Math.random()*.16;return p};
   for(let i=0;i<N;i++){const p=spawn({});p.wi=i%tos.length;p.age=Math.random()*p.life;P.push(p)}
-  FX.wind={cv,ctx,W,H,P,spawn,vrb,to,tos,kt,gu,t:0,a};fxStart()}
+  const pv=a.wprev&&a.wprev[0]!=null&&!vrb?a.wprev:null;FX.wind={cv,ctx,W,H,P,spawn,vrb,to,tos,kt,gu,t:0,a,pv,T0:performance.now()};fxStart()}
 const WSTOP=[[0,[98,113,183]],[5,[61,110,163]],[10,[74,148,170]],[15,[77,160,120]],[20,[96,171,62]],[25,[165,165,50]],[30,[190,130,60]],[40,[160,60,110]],[60,[110,100,160]]];
 function windRGB(k){let i=0;while(i<WSTOP.length-2&&k>WSTOP[i+1][0])i++;const[a,ca]=WSTOP[i],[b,cb]=WSTOP[i+1],t=Math.max(0,Math.min(1,(k-a)/(b-a)));return ca.map((v,j)=>Math.round(v+(cb[j]-v)*t))}
 function windBar(k){const L=[0,5,10,20,30,40,60],pos=v=>{let i=0;while(i<L.length-2&&v>L[i+1])i++;return(i+Math.max(0,Math.min(1,(v-L[i])/(L[i+1]-L[i]))))/(L.length-1)*100};
@@ -314,11 +314,12 @@ function windStep(S){const{ctx,W,H,P}=S;S.t+=1/60;ctx.clearRect(0,0,W,H);
   let b=[0,0,W,H];const c0=S.a.crop||[0,0],db=S.a.dbox||[c0[0],c0[1],c0[0]+S.a.W,c0[1]+S.a.H],IP=imgP(S.a);if(cmap){const A=cmap.latLngToContainerPoint(IP([db[0],db[1]])),B=cmap.latLngToContainerPoint(IP([db[2],db[3]]));b=[Math.max(0,A.x),Math.max(0,A.y),Math.min(W,B.x),Math.min(H,B.y)]}
   S.box=b;if(b[2]-b[0]<20||b[3]-b[1]<20)return;ctx.save();ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();
   const dark=document.documentElement.dataset.theme==='dark',TL=16;
-  const gust=S.kt+(S.gu-S.kt)*(.5+.5*Math.sin(S.t*.9)),sp=.25+gust*.09,col=windRGB(gust).map(v=>dark?Math.min(255,v+50):v).join(',');
+  let kk=S.kt,gg=S.gu,aa=S.to;if(S.pv){const f0=Math.min(1,(performance.now()-S.T0)/5000),f=f0*f0*(3-2*f0),pa=(S.pv[0]+180)*Math.PI/180;let d=((S.to-pa+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;aa=pa+d*f;kk=S.pv[1]+(S.kt-S.pv[1])*f;gg=kk+(S.gu-S.kt)}
+  const gust=kk+(gg-kk)*(.5+.5*Math.sin(S.t*.9)),sp=.25+gust*.09,col=windRGB(gust).map(v=>dark?Math.min(255,v+50):v).join(',');
   for(const p of P){
     // smooth spatial swirl so neighbouring streaks bend together (like a flow field)
     const sw=0;   // straight along the TAF wind
-    const ang=S.vrb?(S.t*.2+p.x/W*3+p.y/H*2):(S.tos?S.tos[p.wi||0]:S.to)+sw;
+    const ang=S.vrb?(S.t*.2+p.x/W*3+p.y/H*2):aa+sw;
     p.x+=Math.sin(ang)*sp*p.k;p.y-=Math.cos(ang)*sp*p.k;p.h.unshift([p.x,p.y]);if(p.h.length>TL)p.h.pop();
     if(++p.age>p.life||p.x<b[0]-30||p.y<b[1]-30||p.x>b[2]+30||p.y>b[3]+30)S.spawn(p)}
   ctx.lineCap='round';
