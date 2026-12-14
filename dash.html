@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1213-1923</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0352</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -264,7 +264,7 @@ function selAp(ic){
   const ns=D.nap.filter(n=>n.loc===ic);
   const per=Object.entries(a.per||{}).map(([r,p])=>`<tr><td>${esc(r)}</td><td>${esc(p.idx)} ${esc(p.name)}</td></tr>`).join('');
   $('side').innerHTML=`<h3 style="margin-top:0">${esc(ic)} · ${esc(a.role)}</h3>
-   <dl class="kv"><dt>판정 시간대</dt><dd>${esc(a.t0.slice(3))} – ${esc(a.t1.slice(3))}${a.role==='ERA'?' (451/453NM 안 통과)':''}</dd><dt>바람 (TAF)</dt><dd>${esc(fmtW(a.wind))}</dd>${ap?`<dt>${a.role==='DEP'?'예상 활주로':'예상 착륙'}</dt><dd>RWY ${esc(a.exp.join(' / '))}${a.calm?' (무풍·변풍 → 가장 정밀한 접근 활주로)':` · H/W ${esc(a.hw)} · X/W ${esc(a.xw)}`}${a.pref?`<br><small>차트 Preferential RWY: ${esc(a.pref)}</small>`:''}</dd>`:''}</dl>
+   <dl class="kv"><dt>판정 시간대</dt><dd>${esc(a.t0.slice(3))} – ${esc(a.t1.slice(3))}${a.role==='ERA'?' (451/453NM 안 통과)':''}</dd><dt>바람 (TAF)</dt><dd>${esc((a.winds&&a.winds.length>1?a.winds:[a.wind]).map(fmtW).join(' → '))}</dd>${ap?`<dt>${a.role==='DEP'?'예상 활주로':'예상 착륙'}</dt><dd>RWY ${esc(a.exp.join(' / '))}${a.calm?' (무풍·변풍 → 가장 정밀한 접근 활주로)':` · H/W ${esc(a.hw)} · X/W ${esc(a.xw)}`}${a.pref?`<br><small>차트 Preferential RWY: ${esc(a.pref)}</small>`:''}</dd>`:''}</dl>
    ${(D.spec.airport_table||[]).filter(r=>{const t=String(r[0]).split(/\s+/);return t[0]===ic&&(t.includes(a.role)||t.includes(a.role.split(' ')[0]))}).map(r=>`<div class="sv"><span class="v ${vcls(r[1])}">${esc(r[1])}</span><span class="notes">NOTAM 판정</span><div class="d">${esc(r[2])}</div></div>`).join('')}
    <div class="wind">${windSvg(a)}</div>
    ${ap?`<div class="appc"><div class="notes">사용 가능한 가장 정밀한 접근</div><div class="n">${esc(ap.idx)} · ${esc(ap.name)}</div></div>`:`<p class="notes">접근 차트 없음</p>`}
@@ -385,7 +385,7 @@ function view(a,v){
     const C=a.dia_chart&&D.charts[a.ic]&&D.charts[a.ic][a.dia_chart];
     if(C)overlayChart(a,C);
     drawFsl(a);fxStart();setTimeout(()=>{if(tok===viewTok)windStart(a)},350);
-    const wo=$('wov');wo.hidden=false;wo.innerHTML=esc('바람 '+fmtW(a.wind))+(a.wind&&a.wind[1]!=null?windBar(a.wind[2]||a.wind[1]):'');
+    const wo=$('wov');wo.hidden=false;wo.innerHTML=esc('바람 '+(a.winds&&a.winds.length>1?a.winds:[a.wind]).map(fmtW).join(' → '))+(a.wind&&a.wind[1]!=null?windBar(a.wind[2]||a.wind[1]):'');
     cmap.fitBounds([[0,0],[H,W]]);
   }else if(v==='app'){
     const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;L.imageOverlay(a.app.img,[[0,0],[H,W]]).addTo(cl);cmap.fitBounds([[0,0],[H,W]])};im.src=a.app.img;
