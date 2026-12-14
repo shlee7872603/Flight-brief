@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0352</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0422</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -247,9 +247,10 @@ function windSvg(a){
       streaks+=`<g class="stk" style="--dur:${dur.toFixed(2)}s;animation-delay:${dl.toFixed(2)}s"><line x1="${x}" y1="${cy-len/2}" x2="${x}" y2="${cy+len/2}" stroke="#1565d8" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><path d="M${x-4} ${cy+len/2-5} L${x} ${cy+len/2+2} L${x+4} ${cy+len/2-5}" fill="none" stroke="#1565d8" stroke-width="2" opacity=".75"/></g>`}
     s+=`<g clip-path="url(#wc)"><g transform="rotate(${w[0]} ${cx} ${cy})">${streaks}</g></g>`}
   else if(!w||w[0]==null) s+=`<text x="${cx}" y="${cy+R*.55}" text-anchor="middle" font-size="14" font-weight="700" fill="#1565d8">${w?'VRB · 무풍에 가까움':'바람 정보 없음'}</text>`;
-  s+=`</svg><div class="wtx">바람 ${esc(fmtW(w))}</div>`;
+  s+=`</svg><div class="wtx">바람 ${esc(fmtWs(a))}</div>`;
   return s;
 }
+function fmtWs(a){return(a.winds&&a.winds.length>1?a.winds:[a.wind]).map(fmtW).join(' → ')}
 function fmtW(w){if(!w)return 'TAF 없음';const sp=Math.round(w[1]);return w[0]==null?`VRB${String(sp).padStart(2,'0')}KT`:`${String(w[0]).padStart(3,'0')}°/${sp}KT`}
 function selAp(ic){
   curAp=ic;NPIN=null;const a=D.apx.find(x=>x.ic===ic);
@@ -434,7 +435,7 @@ function initMap(){
   const A=D.aps.map(a=>{const[ic,role,win,la,lo,rw,nt]=a;const c=ROLE[role]||'#007a70';
     const m=L.circleMarker([la,lo],{radius:6,color:c,weight:2.5,fillColor:'#fff',fillOpacity:1}).addTo(map);
     const x=D.apx.find(q=>q.ic===ic);
-    m.bindPopup(`<div class="pp"><h3>${esc(ic)} · ${esc(role)}</h3><table><tr><td>시각</td><td>${esc(win)}</td></tr>${x?`<tr><td>바람</td><td>${esc(fmtW(x.wind))}</td></tr>`:''}${x&&x.app?`<tr><td>예상</td><td>RWY ${esc(x.app.rwy)} · ${esc(x.app.name)}</td></tr>`:''}${nt?`<tr><td>NOTAM</td><td>${esc(nt).replace(/ · /g,'<br>')}</td></tr>`:''}</table><button data-go="${esc(ic)}">공항 차트 열기 ▸</button>${role==='ERA'?` <button data-era="${esc(ic)}">451/453NM 원 켜기·끄기</button>`:''}</div>`);
+    m.bindPopup(`<div class="pp"><h3>${esc(ic)} · ${esc(role)}</h3><table><tr><td>시각</td><td>${esc(win)}</td></tr>${x?`<tr><td>바람</td><td>${esc(fmtWs(x))}</td></tr>`:''}${x&&x.app?`<tr><td>예상</td><td>RWY ${esc(x.app.rwy)} · ${esc(x.app.name)}</td></tr>`:''}${nt?`<tr><td>NOTAM</td><td>${esc(nt).replace(/ · /g,'<br>')}</td></tr>`:''}</table><button data-go="${esc(ic)}">공항 차트 열기 ▸</button>${role==='ERA'?` <button data-era="${esc(ic)}">451/453NM 원 켜기·끄기</button>`:''}</div>`);
     const o=document.createElement('option');o.value=ic;o.textContent=`${ic} ${role}`;$('jump').appendChild(o);
     return{ic,role,win,ll:L.latLng(la,lo),lab:null}});
   map.on('popupopen',e=>{const el=e.popup.getElement(),b=el.querySelector('[data-go]'),c=el.querySelector('[data-era]');if(b)b.addEventListener('click',()=>{show('ap');selAp(b.dataset.go)});if(c)c.addEventListener('click',()=>window.__eraToggle(c.dataset.era))});
