@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0422</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0525</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -241,13 +241,14 @@ function windSvg(a){
   for(let d=0;d<360;d+=30){const a2=d*Math.PI/180;s+=`<line x1="${cx+Math.sin(a2)*(R-6)}" y1="${cy-Math.cos(a2)*(R-6)}" x2="${cx+Math.sin(a2)*R}" y2="${cy-Math.cos(a2)*R}" stroke="var(--mute)" stroke-width="${d%90?1:2}"/>`}
   s+=`<text x="${cx}" y="${cy-R-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">N</text>`;
   if(hd!=null){s+=`<g transform="rotate(${hd} ${cx} ${cy})"><rect x="${cx-9}" y="${cy-62}" width="18" height="124" rx="2" fill="#3a4150"/><line x1="${cx}" y1="${cy-54}" x2="${cx}" y2="${cy+54}" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 6"/></g><text x="${cx+Math.sin(hd*Math.PI/180)*-74}" y="${cy-Math.cos(hd*Math.PI/180)*-74+4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mag)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(r)}</text>`}
-  if(w&&w[0]!=null&&w[1]>=1){
-    const sp=w[1],dur=Math.max(.7,Math.min(3.2,26/Math.max(sp,3)));let streaks='';
-    for(let i=0;i<16;i++){const x=cx-R+((i*37)%(2*R)),len=14+sp*0.9,dl=-(i*0.618%1)*dur;
-      streaks+=`<g class="stk" style="--dur:${dur.toFixed(2)}s;animation-delay:${dl.toFixed(2)}s"><line x1="${x}" y1="${cy-len/2}" x2="${x}" y2="${cy+len/2}" stroke="#1565d8" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><path d="M${x-4} ${cy+len/2-5} L${x} ${cy+len/2+2} L${x+4} ${cy+len/2-5}" fill="none" stroke="#1565d8" stroke-width="2" opacity=".75"/></g>`}
-    s+=`<g clip-path="url(#wc)"><g transform="rotate(${w[0]} ${cx} ${cy})">${streaks}</g></g>`}
+  const WL=(a.winds&&a.winds.length>1?a.winds:[w]).filter(x=>x&&x[0]!=null&&x[1]>=1);
+  if(WL.length){
+    WL.forEach((wq,k)=>{const sp=wq[1],dur=Math.max(.7,Math.min(3.2,26/Math.max(sp,3))),col=k?'#e0831a':'#1565d8';let streaks='';
+      for(let i=0;i<16;i++){if(WL.length>1&&i%WL.length!==k)continue;const x=cx-R+((i*37)%(2*R)),len=14+sp*0.9,dl=-(i*0.618%1)*dur;
+        streaks+=`<g class="stk" style="--dur:${dur.toFixed(2)}s;animation-delay:${dl.toFixed(2)}s"><line x1="${x}" y1="${cy-len/2}" x2="${x}" y2="${cy+len/2}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><path d="M${x-4} ${cy+len/2-5} L${x} ${cy+len/2+2} L${x+4} ${cy+len/2-5}" fill="none" stroke="${col}" stroke-width="2" opacity=".8"/></g>`}
+      s+=`<g clip-path="url(#wc)"><g transform="rotate(${wq[0]} ${cx} ${cy})">${streaks}</g></g>`})}
   else if(!w||w[0]==null) s+=`<text x="${cx}" y="${cy+R*.55}" text-anchor="middle" font-size="14" font-weight="700" fill="#1565d8">${w?'VRB · 무풍에 가까움':'바람 정보 없음'}</text>`;
-  s+=`</svg><div class="wtx">바람 ${esc(fmtWs(a))}</div>`;
+  s+=`</svg><div class="wtx">바람 ${esc(fmtWs(a))}${WL.length>1?'<br><small style="font-weight:500">파랑 ▸ 주황 순서로 변화</small>':''}</div>`;
   return s;
 }
 function fmtWs(a){return(a.winds&&a.winds.length>1?a.winds:[a.wind]).map(fmtW).join(' → ')}
@@ -299,11 +300,11 @@ function windStart(a){const w=a.wind;if(!w||!w[1])return;
   const m=$('cmap'),dpr=Math.min(2,window.devicePixelRatio||1);cv.style.top=m.offsetTop+'px';
   const W=m.clientWidth,H=m.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
-  const vrb=w[0]==null,to=vrb?0:(w[0]+180)*Math.PI/180,kt=w[1],gu=w[2]||kt;
+  const WS=(a.winds&&a.winds.length>1?a.winds:[w]),tos=WS.map(x=>x[0]==null?0:(x[0]+180)*Math.PI/180),vrb=w[0]==null,to=vrb?0:(w[0]+180)*Math.PI/180,kt=w[1],gu=w[2]||kt;
   const N=Math.round(Math.max(40,Math.min(160,W*H/9000))),P=[];
   const spawn=p=>{const b=FX.wind?FX.wind.box:[0,0,W,H];p.x=b[0]+Math.random()*(b[2]-b[0]);p.y=b[1]+Math.random()*(b[3]-b[1]);p.h=[];p.age=0;p.life=90+Math.random()*120;p.k=.92+Math.random()*.16;return p};
-  for(let i=0;i<N;i++){const p=spawn({});p.age=Math.random()*p.life;P.push(p)}
-  FX.wind={cv,ctx,W,H,P,spawn,vrb,to,kt,gu,t:0,a};fxStart()}
+  for(let i=0;i<N;i++){const p=spawn({});p.wi=i%tos.length;p.age=Math.random()*p.life;P.push(p)}
+  FX.wind={cv,ctx,W,H,P,spawn,vrb,to,tos,kt,gu,t:0,a};fxStart()}
 const WSTOP=[[0,[98,113,183]],[5,[61,110,163]],[10,[74,148,170]],[15,[77,160,120]],[20,[96,171,62]],[25,[165,165,50]],[30,[190,130,60]],[40,[160,60,110]],[60,[110,100,160]]];
 function windRGB(k){let i=0;while(i<WSTOP.length-2&&k>WSTOP[i+1][0])i++;const[a,ca]=WSTOP[i],[b,cb]=WSTOP[i+1],t=Math.max(0,Math.min(1,(k-a)/(b-a)));return ca.map((v,j)=>Math.round(v+(cb[j]-v)*t))}
 function windBar(k){const L=[0,5,10,20,30,40,60],pos=v=>{let i=0;while(i<L.length-2&&v>L[i+1])i++;return(i+Math.max(0,Math.min(1,(v-L[i])/(L[i+1]-L[i]))))/(L.length-1)*100};
@@ -317,7 +318,7 @@ function windStep(S){const{ctx,W,H,P}=S;S.t+=1/60;ctx.clearRect(0,0,W,H);
   for(const p of P){
     // smooth spatial swirl so neighbouring streaks bend together (like a flow field)
     const sw=0;   // straight along the TAF wind
-    const ang=S.vrb?(S.t*.2+p.x/W*3+p.y/H*2):S.to+sw;
+    const ang=S.vrb?(S.t*.2+p.x/W*3+p.y/H*2):(S.tos?S.tos[p.wi||0]:S.to)+sw;
     p.x+=Math.sin(ang)*sp*p.k;p.y-=Math.cos(ang)*sp*p.k;p.h.unshift([p.x,p.y]);if(p.h.length>TL)p.h.pop();
     if(++p.age>p.life||p.x<b[0]-30||p.y<b[1]-30||p.x>b[2]+30||p.y>b[3]+30)S.spawn(p)}
   ctx.lineCap='round';
