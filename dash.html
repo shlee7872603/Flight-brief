@@ -118,7 +118,7 @@ pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;mar
 .taf div.on.t{background:color-mix(in srgb,var(--org) 12%,transparent);border-color:var(--org)}
 .notes{font-size:12px;color:var(--mute)}
 .nlist details{border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}.nlist summary{cursor:pointer;font-weight:600}.nlist summary span{font-weight:400;color:var(--mute)}
-.wind svg{display:block;width:100%;max-width:260px;margin:0 auto}.tafx{margin-top:6px;text-align:left;font:400 11px/1.45 'Noto Sans Mono',ui-monospace,monospace;color:var(--mute);white-space:pre-wrap}.tafx .on{font-weight:800;color:var(--ink)}.wtx{margin:6px auto 0;width:max-content;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:700 14px Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--panel)}
+.wind svg{display:block;width:100%;max-width:260px;margin:0 auto}.tafx{margin-top:6px;text-align:left;font:400 11px/1.45 'Noto Sans Mono',ui-monospace,monospace;color:var(--mute);white-space:pre-wrap}.tafx .on{font-weight:800;color:var(--ink)}.wtx{max-width:100%;box-sizing:border-box;margin:6px auto 0;width:max-content;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font:700 14px Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--panel)}
 .wl2{white-space:nowrap;font:700 13px Inter;padding:3px 7px;border-radius:5px;background:#b0127a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .wl3{white-space:nowrap;font:700 12px Inter;padding:2px 6px;border-radius:5px;background:#1565d8;color:#fff}
 /* tables */
@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0544</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0546</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -271,8 +271,7 @@ function selAp(ic){
    <div class="wind">${windSvg(a)}</div>
    ${ap?`<div class="appc"><div class="notes">사용 가능한 가장 정밀한 접근</div><div class="n">${esc(ap.idx)} · ${esc(ap.name)}</div></div>`:`<p class="notes">접근 차트 없음</p>`}
    ${a.note?`<p><b style="color:var(--red)">APP NOTAM</b> ${esc(a.note)}</p>`:''}
-   <h3>TAF</h3><div class="taf">${a.taf.length?a.taf.map(([k,l,on])=>`<div class="${on?'on':''} ${/TEMPO|PROB/.test(k)?'t':''}">${esc(l)}</div>`).join(''):'<p class="notes">패키지에 TAF 없음</p>'}</div>
-   <p class="notes">초록 = 시간대에 유효한 기본·BECMG·FM 군 · 주황 = 시간대에 걸친 TEMPO/PROB</p>
+   <p class="notes">굵은 글씨 = 해당 시각에 유효한 TAF 줄 (바람 그룹 + 시간대에 걸친 TEMPO/PROB)</p>
    <h3>활주로 · 접근</h3><p style="margin:0 0 6px">${esc(a.info||'—')}</p>
    ${per?`<div class="scroll"><table class="t"><thead><tr><th>RWY</th><th>가장 정밀한 접근</th></tr></thead><tbody>${per}</tbody></table></div>`:''}
    <h3>NOTAM (${ns.length})</h3><div class="nlist">${ns.length?ns.map(n=>{const lc=(a.nloc&&a.nloc[n.id])||hsIds(a).has(n.id);return `<details data-n="${esc(n.id)}"${lc?' class="lc"':''}><summary>${lc?'<b class="pin">◎ 도면</b> ':''}${esc(n.id)} <span>${esc(n.cat||'')} · ${esc(n.valid)}</span></summary><pre>${esc(n.text)}</pre></details>`}).join(''):'<p class="notes">패키지 NOTAM 1·2에 해당 공항 항목 없음 (ERA는 활주로·접근 항목만 수록)</p>'}</div>`;
