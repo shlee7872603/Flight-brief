@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0533</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1215-0535</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -314,7 +314,7 @@ function windStep(S){const{ctx,W,H,P}=S;S.t+=1/60;ctx.clearRect(0,0,W,H);
   let b=[0,0,W,H];const c0=S.a.crop||[0,0],db=S.a.dbox||[c0[0],c0[1],c0[0]+S.a.W,c0[1]+S.a.H],IP=imgP(S.a);if(cmap){const A=cmap.latLngToContainerPoint(IP([db[0],db[1]])),B=cmap.latLngToContainerPoint(IP([db[2],db[3]]));b=[Math.max(0,A.x),Math.max(0,A.y),Math.min(W,B.x),Math.min(H,B.y)]}
   S.box=b;if(b[2]-b[0]<20||b[3]-b[1]<20)return;ctx.save();ctx.beginPath();ctx.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);ctx.clip();
   const dark=document.documentElement.dataset.theme==='dark',TL=16;
-  let kk=S.kt,gg=S.gu,aa=S.to;if(S.pv){const f0=Math.min(1,(performance.now()-S.T0)/5000),f=f0*f0*(3-2*f0),pa=(S.pv[0]+180)*Math.PI/180;let d=((S.to-pa+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;aa=pa+d*f;kk=S.pv[1]+(S.kt-S.pv[1])*f;gg=kk+(S.gu-S.kt)}
+  let kk=S.kt,gg=S.gu,aa=S.to;if(S.pv){const f0=((performance.now()-S.T0)/5000)%1,f=f0*f0*(3-2*f0),pa=(S.pv[0]+180)*Math.PI/180;let d=((S.to-pa+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;aa=pa+d*f;kk=S.pv[1]+(S.kt-S.pv[1])*f;gg=kk+(S.gu-S.kt)}
   const gust=kk+(gg-kk)*(.5+.5*Math.sin(S.t*.9)),sp=.25+gust*.09,col=windRGB(gust).map(v=>dark?Math.min(255,v+50):v).join(',');
   for(const p of P){
     // smooth spatial swirl so neighbouring streaks bend together (like a flow field)
