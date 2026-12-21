@@ -141,12 +141,26 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 .ph h3{font-size:14.5px}
 .chip{display:flex;gap:8px;font-size:13px;padding:3px 0}.chip b{color:var(--c);min-width:52px;font-size:12px}
 @media(max-width:1100px){#t-ap{grid-template-columns:170px minmax(0,1fr)}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}#t-ap{overflow:auto;grid-auto-rows:minmax(480px,auto) auto}}
+#mopt{display:none}
+@media(max-width:700px){
+  body.on-map .figs,body.on-map #night,body.on-map #ver{display:none}
+  body.on-map .bar{gap:4px 12px;padding-top:max(6px,env(safe-area-inset-top,0px))}
+  body.on-map .bar h1{font-size:16px}
+  #mopt{display:inline-flex}
+  .mctl{gap:6px 8px;padding-top:6px;padding-bottom:6px}
+  .mctl:not(.open)>:not(.mkeep){display:none!important}
+  .wxc:not([hidden]){display:contents}
+  #mopt{order:1}#wxb{order:2}#wxfl{order:3}#wxtl{order:4;margin-left:auto}
+  #wxt{order:5;flex:1 1 50%;min-width:0;width:auto}#wxleg{order:6;flex:1 1 38%;width:auto}
+  .wxleg>div:first-child{display:none}.wxleg .bar{height:7px;margin:0}.wxleg .tk{font-size:10px}.wxleg .tk span:nth-child(even){visibility:hidden}
+  #t-map .leg{display:none}
+}
 @media(max-width:700px){#t-ap{display:block}.alist{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}.alist h4{display:none}.alist button{width:auto;flex:none;border-left:0;border-bottom:3px solid transparent}.alist button[aria-selected=true]{border-bottom-color:var(--mag)}.dwrap{height:70vh}h1{font-size:19px}.figs{font-size:13px;gap:2px 12px}.t td:first-child{width:96px}.leg{font-size:11px;bottom:12px}}
 </style>
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1221-1553</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span id="ver" style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1222-0727</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -159,10 +173,11 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 <main>
   <section class="tab" id="t-sum"><div class="pad" id="sum"><p>불러오는 중…</p></div></section>
   <section class="tab" id="t-map" hidden>
-    <div class="mctl">
+    <div class="mctl" id="mctl">
+      <button type="button" class="nbtn mkeep" id="mopt" aria-expanded="false">지도 옵션 ▾</button>
       <div class="seg" role="group" aria-label="웨이포인트 라벨"><button id="l-auto" aria-pressed="true">자동</button><button id="l-all" aria-pressed="false">전체</button><button id="l-off" aria-pressed="false">끔</button></div>
       <label class="chk"><input type="checkbox" id="actm" checked>ACTM</label>
-      <details class="erad" id="edd" hidden><summary>EDTO 원 <span id="edcnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="ed-all">전체</button><button type="button" id="ed-none">해제</button></div><div id="edl"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="etpk" checked>ETP 표시</label></div></details><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button><span class="wxc" id="wxc" hidden><button type="button" class="nbtn" id="wxb" aria-pressed="false">바람</button><select id="wxfl" aria-label="바람 고도"></select><input type="range" id="wxt" aria-label="바람 시각"><span class="wxtl" id="wxtl"></span><span class="wxleg" id="wxleg" hidden></span></span>
+      <details class="erad" id="edd" hidden><summary>EDTO 원 <span id="edcnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="ed-all">전체</button><button type="button" id="ed-none">해제</button></div><div id="edl"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="etpk" checked>ETP 표시</label></div></details><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button><span class="wxc mkeep" id="wxc" hidden><button type="button" class="nbtn" id="wxb" aria-pressed="false">바람</button><select id="wxfl" aria-label="바람 고도"></select><input type="range" id="wxt" aria-label="바람 시각"><span class="wxtl" id="wxtl"></span><span class="wxleg" id="wxleg" hidden></span></span>
       <details class="erad" id="erad"><summary>ERA 원 <span id="ercnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="era-all">전체</button><button type="button" id="era-none">해제</button></div><div id="eral"></div></div></details>
       <select id="erar" aria-label="ERA 반경"><option value="451">B787-9 · 451NM</option><option value="453">B787-10 · 453NM</option></select>
       <select id="nsel" aria-label="NOTAM 3 표시"><option value="rel">NOTAM 3: 경로 관련</option><option value="all">NOTAM 3: 전체</option><option value="off">NOTAM 3: 끔</option></select>
@@ -190,9 +205,10 @@ const $=id=>document.getElementById(id);
 const ROLE={DEP:'#0f2340',DEST:'#0f2340',ALTN:'#b86e00',REFILE:'#b86e00','REFILE ALTN':'#b86e00',ERA:'#007a70'};
 let D,map,cmap,cl,curAp=null,mapInit=false;
 const hooks={};
+$('mopt').addEventListener('click',()=>{const m=$('mctl'),o=!m.classList.contains('open');m.classList.toggle('open',o);$('mopt').setAttribute('aria-expanded',o);$('mopt').textContent=o?'지도 옵션 ▴':'지도 옵션 ▾';if(typeof map!=='undefined'&&map&&map.invalidateSize)setTimeout(()=>map.invalidateSize(),50)});
 function show(t){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='t-'+t);document.body.classList.toggle('on-map',t==='map');
   if(t==='map'){if(!mapInit)initMap();else map.invalidateSize()}
   if(t==='ap'){if(!curAp)selAp(D.apx[0].ic);else if(cmap)cmap.invalidateSize()}
   try{history.replaceState(null,'','#'+t)}catch(e){}
