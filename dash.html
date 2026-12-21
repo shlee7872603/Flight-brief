@@ -74,8 +74,8 @@ select{font:500 13px Inter,sans-serif;color:var(--ink);background:var(--panel);b
 #map{flex:1;background:#eef0f1;position:relative}
 .wxc{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.wxc select{font:600 13px Inter;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
 .wxc input[type=range]{width:150px;accent-color:#2a7fb8}.wxtl{font:600 12px/1 Inter;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wxleg{position:absolute;right:10px;bottom:22px;z-index:500;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 8px 4px;font:600 11px Inter;width:min(260px,calc(100vw - 20px))}
-.wxleg .bar{height:9px;border-radius:5px;margin:4px 0 2px}.wxleg .tk{display:flex;justify-content:space-between;font-weight:500;font-variant-numeric:tabular-nums}
+.wxleg{display:inline-block;font:600 11px Inter;width:230px;max-width:100%}.wxleg[hidden]{display:none}
+.wxleg .bar{height:10px;border-radius:5px;margin:2px 0 1px;border:1px solid var(--line)}.wxleg .tk{display:flex;justify-content:space-between;font-weight:500;font-variant-numeric:tabular-nums}
 .wxpop b{font-variant-numeric:tabular-nums}.wl i.wx{color:#1d5fa0;font-style:normal;font-weight:700}
 .wxpl{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #d0021b;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .leaflet-container{font:12px Inter,sans-serif;background:#eef0f1}
@@ -146,7 +146,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1221-1517</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1221-1553</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -162,14 +162,14 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
     <div class="mctl">
       <div class="seg" role="group" aria-label="웨이포인트 라벨"><button id="l-auto" aria-pressed="true">자동</button><button id="l-all" aria-pressed="false">전체</button><button id="l-off" aria-pressed="false">끔</button></div>
       <label class="chk"><input type="checkbox" id="actm" checked>ACTM</label>
-      <details class="erad" id="edd" hidden><summary>EDTO 원 <span id="edcnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="ed-all">전체</button><button type="button" id="ed-none">해제</button></div><div id="edl"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="etpk" checked>ETP 표시</label></div></details><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button><span class="wxc" id="wxc" hidden><button type="button" class="nbtn" id="wxb" aria-pressed="false">바람</button><select id="wxfl" aria-label="바람 고도"></select><input type="range" id="wxt" aria-label="바람 시각"><span class="wxtl" id="wxtl"></span></span>
+      <details class="erad" id="edd" hidden><summary>EDTO 원 <span id="edcnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="ed-all">전체</button><button type="button" id="ed-none">해제</button></div><div id="edl"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="etpk" checked>ETP 표시</label></div></details><button type="button" class="nbtn" id="ebtn" hidden>EDTO 차트</button><span class="wxc" id="wxc" hidden><button type="button" class="nbtn" id="wxb" aria-pressed="false">바람</button><select id="wxfl" aria-label="바람 고도"></select><input type="range" id="wxt" aria-label="바람 시각"><span class="wxtl" id="wxtl"></span><span class="wxleg" id="wxleg" hidden></span></span>
       <details class="erad" id="erad"><summary>ERA 원 <span id="ercnt">0</span></summary><div class="erap"><div class="erb"><button type="button" id="era-all">전체</button><button type="button" id="era-none">해제</button></div><div id="eral"></div></div></details>
       <select id="erar" aria-label="ERA 반경"><option value="451">B787-9 · 451NM</option><option value="453">B787-10 · 453NM</option></select>
       <select id="nsel" aria-label="NOTAM 3 표시"><option value="rel">NOTAM 3: 경로 관련</option><option value="all">NOTAM 3: 전체</option><option value="off">NOTAM 3: 끔</option></select>
       <button type="button" id="nbtn" class="nbtn" aria-pressed="false">항로 NOTAM</button>
       <select id="jump" aria-label="공항으로 이동"><option value="">공항 이동…</option></select>
     </div>
-    <div id="map"><div class="leg" id="leg"></div><div class="ndr" id="ndr" hidden></div><div class="wxleg" id="wxleg" hidden></div><div id="load">차트 불러오는 중…</div></div>
+    <div id="map"><div class="leg" id="leg"></div><div class="ndr" id="ndr" hidden></div><div id="load">차트 불러오는 중…</div></div>
     <div class="eov" id="eov" hidden><div class="eoh"><b id="eot">EDTO 차트</b><button type="button" class="nbtn" id="eox">닫기</button></div><div id="eob"></div></div>
   </section>
   <section class="tab" id="t-ap" hidden>
@@ -536,7 +536,7 @@ function initMap(){
     // 색표: 잔잔(남색) → 청록 → 녹 → 황 → 주황 → 적 → 자주(제트)
     const ST=[[0,[44,62,143]],[40,[42,127,184]],[70,[43,179,160]],[100,[124,200,85]],[130,[232,211,63]],[160,[240,138,44]],[190,[217,52,58]],[220,[164,36,110]],[260,[91,26,122]]];
     const col=kt=>{let i=0;while(i<ST.length-2&&kt>ST[i+1][0])i++;const a=ST[i],b=ST[i+1],f=Math.max(0,Math.min(1,(kt-a[0])/(b[0]-a[0])));return a[1].map((c,j)=>Math.round(c+(b[1][j]-c)*f))};
-    $('wxleg').innerHTML=`<div>풍속 kt · GFS ${esc(X.run)}</div><div class="bar" style="background:linear-gradient(90deg,${ST.map(s=>`rgb(${s[1]}) ${s[0]/260*100}%`).join(',')})"></div><div class="tk">${[0,50,100,150,200,250].map(v=>`<span>${v}</span>`).join('')}</div>`;
+    $('wxleg').innerHTML=`<div>풍속 kt <span style="font-weight:500;color:var(--mut,#667)">GFS ${esc(X.run)}</span></div><div class="bar" style="background:linear-gradient(90deg,${ST.map(s=>`rgb(${s[1]}) ${s[0]/260*100}%`).join(',')})"></div><div class="tk">${[0,50,100,150,200,250].map(v=>`<span>${v}</span>`).join('')}</div>`;
     for(let f=280;f<=450;f+=10)$('wxfl').insertAdjacentHTML('beforeend',`<option value="${f}">FL${f}</option>`);$('wxfl').value=String(Math.round(pfl/10)*10);
     const tr=$('wxt');tr.min=X.etd_h;tr.max=X.eta_h;tr.step=.25;tr.value=X.etd_h;
     const pane=map.createPane('wx');pane.style.zIndex=401;pane.style.pointerEvents='none';
