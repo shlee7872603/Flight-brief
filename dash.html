@@ -140,7 +140,7 @@ table.t{border-collapse:collapse;width:100%;background:var(--panel);border:1px s
 
 <div class="bar">
   <a href="../../" style="font:600 13px sans-serif;color:inherit;text-decoration:none;margin-right:10px;opacity:.75">◀ 목록</a><h1 id="ttl">브리핑</h1>
-  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1216-2235</span>
+  <button type="button" id="night" class="nightb" aria-pressed="false">야간</button><span style="font:500 10px sans-serif;opacity:.45;margin-left:6px">v1221-1117</span>
   <div class="figs" id="figs"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-t="sum" aria-selected="true">요약</button>
@@ -480,12 +480,13 @@ function initMap(){
   function relabel(){const z=map.getZoom(),taken=[];const hit=b=>taken.some(t=>!(b[2]<t[0]||b[0]>t[2]||b[3]<t[1]||b[1]>t[3]));
     A.forEach(a=>{const p=map.latLngToContainerPoint(a.ll);const box=[p.x-6,p.y-8,p.x+12+a.ic.length*8,p.y+(z>=6?24:12)];if(a.lab){map.removeLayer(a.lab);a.lab=null}
       if(a.role!=='ERA'||!hit(box)){taken.push(box);a.lab=mk(a.ll,`${esc(a.ic)}${z>=6?`<i>${esc(a.role)} ${esc(a.win)}</i>`:''}`,'ap r-'+a.role.split(' ')[0],10).addTo(map)}});
-    const two=showT&&z>=5.5,jn=lvl()===9;
+    // 경로 웨이포인트: 점과 이름은 모든 축척에서 항상 표시(같은 픽셀 크기). 겹치면 ACTM·UTC 둘째 줄만 생략.
     [...W].sort((a,b)=>b.pr-a.pr||a.i-b.i).forEach(w=>{if(w.lab){map.removeLayer(w.lab);w.lab=null}
-      const p=map.latLngToContainerPoint(w.ll);const wd=jn?0:w.txt.length*7.4+10,ht=jn?14:(two?26:14),box=[p.x+4,p.y-9,p.x+6+Math.max(wd,two?70:0),p.y-9+ht];
-      let ok=mode==='all'?true:mode==='off'?w.pr>=100:(!hit(box)&&(z>=6.5||w.pr>=35));if(jn)ok=showT&&mode!=='off'&&(mode==='all'||!hit(box));
-      if(ok){taken.push(box);w.lab=jn?mk(w.ll,`<i style="margin-top:14px">${esc(w.actm)} · ${esc(w.utc)}</i>`,w.cls,7).addTo(map):mk(w.ll,`${esc(w.txt)}${two?`<i>${esc(w.actm)} · ${esc(w.utc)}</i>`:''}`,w.cls,7).addTo(map)}
-      const wantDot=!jn&&(ok||z>=6);if(wantDot&&!w.dotOn){w.dot.addTo(map);w.dotOn=true}else if(!wantDot&&w.dotOn){map.removeLayer(w.dot);w.dotOn=false}})}
+      if(!w.dotOn){w.dot.addTo(map);w.dotOn=true}
+      if(mode==='off'&&w.pr<100)return;
+      const p=map.latLngToContainerPoint(w.ll),wd=w.txt.length*7.4+10,b1=[p.x+4,p.y-9,p.x+6+wd,p.y+5],b2=[p.x+4,p.y-9,p.x+6+Math.max(wd,70),p.y+17];
+      const t2=showT&&z>=5.5&&(mode==='all'||!hit(b2));taken.push(t2?b2:b1);
+      w.lab=mk(w.ll,`${esc(w.txt)}${t2?`<i>${esc(w.actm)} · ${esc(w.utc)}</i>`:''}`,w.cls,7).addTo(map)})}
   const seg=m=>{mode=m;['auto','all','off'].forEach(k=>$('l-'+k).setAttribute('aria-pressed',k===m));relabel()};
   ['auto','all','off'].forEach(k=>$('l-'+k).addEventListener('click',()=>seg(k)));
   $('actm').addEventListener('change',e=>{showT=e.target.checked;relabel()});
